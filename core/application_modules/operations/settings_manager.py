@@ -1,6 +1,8 @@
 """Settings management for media operations."""
 
 from core.application_modules.shared import SLIDER_DEFAULTS, SLIDER_RANGES
+from core.models.restorer import RESTORE_MODES, restoration_model
+from core.processing.temporal_denoise import TEMPORAL_MODES
 from core.processing.output_size import is_target
 from core.services.app_logging import log_event
 
@@ -56,7 +58,26 @@ def _validate_setting_value(key, value, entry):
     
     if key in ("keep_size", "face_restoration"):
         return True, None
-    
+
+    if key == "restore_mode":
+        if value not in RESTORE_MODES:
+            return False, f"Invalid restore mode: {value}"
+        if value != "off" and restoration_model() is None:
+            return False, "Artifact removal model is not installed"
+        return True, None
+
+    if key == "temporal_denoise":
+        if value not in TEMPORAL_MODES:
+            return False, f"Invalid temporal denoise mode: {value}"
+        return True, None
+
+    if key == "restore_strength":
+        try:
+            int(value)
+            return True, None
+        except (ValueError, TypeError):
+            return False, "Restore strength must be an integer"
+
     return False, f"Unknown setting: {key}"
 
 
@@ -139,6 +160,10 @@ class SettingsManager:
                 entry["settings"]["enhancement"][key] = value
             elif key in ("keep_size", "face_restoration"):
                 entry["settings"]["enhancement"][key] = bool(value)
+            elif key in ("restore_mode", "temporal_denoise"):
+                entry["settings"]["enhancement"][key] = value
+            elif key == "restore_strength":
+                entry["settings"]["enhancement"][key] = max(0, min(100, int(value)))
             else:
                 return False
             

@@ -6,6 +6,9 @@ from PIL import Image, ImageOps
 from skimage.restoration import richardson_lucy
 from skimage.util import img_as_float, img_as_ubyte
 
+from core.processing.noise import estimate_noise_sigma
+from core.services.opencl_device import opencl_available
+
 
 def invert_colors(image):
     """Invert image colors."""
@@ -18,43 +21,24 @@ def invert_colors(image):
         return ImageOps.invert(image)
 
 
-def psnr(target, ref):
-    """Calculate PSNR (Peak Signal-to-Noise Ratio)."""
-    target_data = target.astype(np.float32)
-    ref_data = ref.astype(np.float32)
-    mse = np.mean((ref_data - target_data) ** 2)
-    if mse == 0:
-        return float('inf')
-    return 20 * np.log10(255.0 / np.sqrt(mse))
-
-
-def evaluate_methods(original, methods_dict):
-    """Evaluate denoising methods by PSNR score."""
-    scores = {}
-    for method, output in methods_dict.items():
-        score = psnr(original, output)
-        scores[method] = score
-    return scores
-
-
-def denoise_methods(image):
-    """Apply multiple denoising methods."""
-    methods = {}
-    methods['GaussianBlur'] = cv2.GaussianBlur(image, (5, 5), 0)
-    methods['MedianBlur'] = cv2.medianBlur(image, 5)
-    methods['BilateralFilter'] = cv2.bilateralFilter(image, 9, 75, 75)
-    methods['FastNlMeans'] = cv2.fastNlMeansDenoisingColored(image, None, 10, 10, 6, 18)
-    return methods
+# Calibrated on scikit-image's astronaut/coffee/chelsea photos with Gaussian noise of std 2..30:
+# a bilateral filter whose colour sigma is 3.5x the estimated noise beat OpenCV's NL-means at every
+# level (by 1-4 dB) and is ~30x faster.
+_BILATERAL_DIAMETER = 9
+_BILATERAL_COLOR_PER_SIGMA = 3.5
+_BILATERAL_SPACE_SIGMA = 5
 
 
 def denoise_image(input_image, progress_bar_queue):
-    """Denoise image using best-performing method."""
-    input_array = np.array(input_image.convert("RGB")).astype(np.uint8)
-    methods = denoise_methods(input_array)
-    scores = evaluate_methods(input_array, methods)
-    best_method = max(scores, key=scores.get)
-    best_image = methods[best_method]
-    return Image.fromarray(best_image)
+    """Edge-preserving denoise with strength matched to the image's estimated noise level."""
+    rgb = np.array(input_image.convert("RGB"))
+    sigma = estimate_noise_sigma(rgb)
+    # OpenCL: ~6x faster than the CPU on a 12 MP image (65 vs 397 ms on Intel UHD).
+    source = cv2.UMat(rgb) if opencl_available() else rgb
+    denoised = cv2.bilateralFilter(
+        source, _BILATERAL_DIAMETER, _BILATERAL_COLOR_PER_SIGMA * sigma, _BILATERAL_SPACE_SIGMA
+    )
+    return Image.fromarray(denoised.get() if isinstance(denoised, cv2.UMat) else denoised)
 
 
 def motion_blur_psf(length=15, angle=0):

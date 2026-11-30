@@ -68,6 +68,9 @@ class WebApp(MediaModule, VideoModule, OperationsModule, ModelManager, EffectsMa
                 "factor": 2,
                 "keep_size": False,
                 "face_restoration": False,
+                "restore_mode": "off",
+                "restore_strength": 50,
+                "temporal_denoise": "off",
                 "model": models[0] if models else "",
             },
         }

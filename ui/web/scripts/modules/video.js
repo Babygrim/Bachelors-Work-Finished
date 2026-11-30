@@ -1,3 +1,4 @@
+import { bindRestoreControls } from './enhance.js';
 import { setMuteButton } from './realtime_audio.js';
 
 const $$ = (selector) => document.querySelector(selector);
@@ -244,6 +245,10 @@ export function bindVideoControls({
   });
   $('#video-model-select').addEventListener('change', (event) => {
     setSetting('model', event.target.value);
+  });
+  bindRestoreControls('video-', setSetting);
+  $('#video-temporal-denoise').addEventListener('change', (event) => {
+    setSetting('temporal_denoise', event.target.value);
   });
   $('#video-size').addEventListener('click', () => {
     setVideoNativeSize(!getVideoNativeSize());

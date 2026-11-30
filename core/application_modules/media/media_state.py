@@ -75,10 +75,8 @@ def create_media_entry(
         output_options = media_module._video_output_options(entry)
         
         entry["settings"]["enhancement"]["factor"] = output_options[0]["factor"]
-        models = media_module._models_for_factor(output_options[0]["factor"])
-        entry["settings"]["enhancement"]["model"] = (
-            models[0] if models else "Fast CPU resize + sharpen"
-        )
+        models = media_module._video_models_for_factor(output_options[0]["factor"], entry)
+        entry["settings"]["enhancement"]["model"] = models[0] if models else ""
         entry["realtime_factor"] = (
             realtime_options[0]["factor"] if realtime_options else None
         )

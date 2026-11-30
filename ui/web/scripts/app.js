@@ -9,6 +9,7 @@ let bindAdjustControls = () => {};
 let syncAdjustControls = () => {};
 let bindEnhanceControls = () => {};
 let syncEnhanceControls = () => {};
+let syncRestoreControls = () => {};
 let bindCanvasControls = () => {};
 let bindVideoControls = () => {};
 let syncTrimTimeline = () => {};
@@ -28,7 +29,7 @@ async function loadFeatureModules() {
       if (name === 'adjust') {
         ({ bindAdjustControls, syncAdjustControls } = loaded);
       } else if (name === 'enhance') {
-        ({ bindEnhanceControls, syncEnhanceControls } = loaded);
+        ({ bindEnhanceControls, syncEnhanceControls, syncRestoreControls } = loaded);
       } else if (name === 'canvas') {
         ({ bindCanvasControls } = loaded);
       } else {
@@ -647,6 +648,13 @@ function syncControls(next) {
       ? pendingSettings.get('model')
       : next.settings.enhancement.model;
     renderModelInfo($('#video-model-info'), next.model_info?.[videoModel.value]);
+    const videoSettingsLocked = job.running || next.video.realtime_running;
+    syncRestoreControls('video-', next, pendingSettings, videoSettingsLocked);
+    const temporal = $('#video-temporal-denoise');
+    temporal.value = pendingSettings.has('temporal_denoise')
+      ? pendingSettings.get('temporal_denoise')
+      : next.settings.enhancement.temporal_denoise;
+    temporal.disabled = videoSettingsLocked;
     syncVideoTimeline();
     syncTrimTimeline(next);
     const videoScale = pendingScale?.entryId === next.current_id ? pendingScale.value : next.scale || 1;

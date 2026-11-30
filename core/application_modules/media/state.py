@@ -3,6 +3,7 @@
 from core.services.upscalers.constants import AMD_VIDEO_SR_MODEL
 from core.application_modules.media.media_state import create_media_entry
 from core.models.model_info import describe_model
+from core.models.restorer import restoration_model
 from pathlib import Path
 
 
@@ -156,6 +157,7 @@ class MediaStateManager:
                     ),
                     "output_options": self._video_output_options(entry),
                 } if entry and entry["kind"] == "video" else None,
+                "restoration_available": restoration_model() is not None,
                 "debug": self._debug_state(entry),
                 "image": None,
                 "image_size": None,

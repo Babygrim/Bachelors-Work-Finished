@@ -1,7 +1,6 @@
 import cv2
 import io
 import time
-from pathlib import Path
 
 from PIL import Image
 
@@ -272,4 +271,3 @@ class VideoModule:
                 return False
             self._new_entry(image, name, "png")
         return True
-

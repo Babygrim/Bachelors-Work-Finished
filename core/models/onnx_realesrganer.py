@@ -18,6 +18,11 @@ _NUM_SLOTS = 3
 _POST_THREADS = 1
 # Set once a DirectML session was created successfully in this process.
 _dml_worked = False
+# Upper bound for the equal-tile split of a frame (beyond it the square-tile fallback is used).
+_MAX_GRID_TILES = 64
+# Runs of two DirectML sessions at once (e.g. FBCNN restorer + upscaler on separate threads)
+# intermittently fail with 80004005 or crash the process, so all inference is serialized.
+_RUN_LOCK = threading.Lock()
 
 
 class _TileSlot:
@@ -76,6 +81,33 @@ def _export_both(pth_path, scale, num_block=23):
         _export_to_onnx(pth_path, out_path, scale, num_block=num_block, fp16=fp16)
 
 
+def _even_grid(frame_size, pad, multiple, fits):
+    """Fewest equal tiles covering the frame whose padded input size passes `fits(width, height)`.
+
+    Returns (tile_w, tile_h, io_w, io_h), or None when even _MAX_GRID_TILES tiles do not fit.
+    """
+    width, height = frame_size
+
+    def round_up(value):
+        return -(-int(value) // multiple) * multiple
+
+    for count in range(1, _MAX_GRID_TILES + 1):
+        best = None
+        for cols in range(1, count + 1):
+            if count % cols:
+                continue
+            rows = count // cols
+            io_w = round_up(-(-width // cols) + 2 * pad) if cols > 1 else round_up(width)
+            io_h = round_up(-(-height // rows) + 2 * pad) if rows > 1 else round_up(height)
+            if fits(io_w, io_h) and (best is None or io_w * io_h < best[2] * best[3]):
+                tile_w = -(-width // cols) if cols > 1 else io_w
+                tile_h = -(-height // rows) if rows > 1 else io_h
+                best = (tile_w, tile_h, io_w, io_h)
+        if best is not None:
+            return best
+    return None
+
+
 class OnnxRealESRGANer:
     """RealESRGAN inference via ONNX Runtime + DirectML execution provider.
 
@@ -98,16 +130,23 @@ class OnnxRealESRGANer:
         tile_pad (int): Overlap padding between tiles.
         num_block (int): Number of RRDB blocks (23 standard, 6 anime).
         num_threads (int): Number of threads for ONNX Runtime parallelization.
-        frame_size (tuple[int, int] | None): (width, height) of the frames to upscale. When
-            given, the whole frame is processed as a single tile (tile/tile_pad are ignored).
+        frame_size (tuple[int, int] | None): (width, height) of the frames to process. When
+            given, a frame is one tile if it fits the DirectML tensor limit, otherwise the fewest
+            equal tiles (overlapping by tile_pad) that fit; `tile` is then only a fallback.
+        extra_inputs (dict[str, np.ndarray] | None): constant values for graph inputs other than
+            the image, fed with every tile.
+        size_multiple (int): frame-sized tile inputs are rounded up to a multiple of this.
+        max_tensor_pixels (int | None): override for the largest 64-channel tensor (in pixels)
+            one inference may allocate; defaults to the measured limit in weights.py.
     """
 
     def __init__(self, scale, pth_path, tile=768, tile_pad=0, num_block=23, num_threads=2,
-                 frame_size=None):
+                 frame_size=None, extra_inputs=None, size_multiple=4, max_tensor_pixels=None):
         self.scale = scale
         self.tile_size = tile
         self.tile_pad = tile_pad
         self.num_threads = max(1, int(num_threads))
+        self._extra_inputs = dict(extra_inputs or {})
 
         base = os.path.splitext(pth_path)[0]
         fp_path = base + '.onnx'
@@ -119,29 +158,27 @@ class OnnxRealESRGANer:
 
         self._onnx_path = fp_path
 
-        # Keep the output-sized tensors of RRDBNet models under the DirectML limit (see weights.py).
+        # Keep the largest 64-channel tensor under the DirectML limit (see weights.py): RRDBNet runs
+        # its last convolutions at the output resolution, compact models (and FBCNN) at the input.
         stem = os.path.basename(base)
-        compact = is_compact_model(stem)
-        max_output = max_rrdb_output_pixels(stem)
-        if not compact and frame_size is not None:
-            if frame_size[0] * frame_size[1] * scale * scale > max_output:
-                frame_size = None
-        if not compact and frame_size is None:
-            max_io = math.isqrt(max_output) // scale
-            if tile + 2 * tile_pad > max_io:
-                tile = max(8, max_io - 2 * tile_pad)
-                self.tile_size = tile
+        tensor_scale = 1 if is_compact_model(stem) else scale
+        max_pixels = max_tensor_pixels or max_rrdb_output_pixels(stem)
+
+        def fits(width, height):
+            return width * height * tensor_scale * tensor_scale <= max_pixels
 
         # Fixed input size: DirectML re-plans the graph on every shape change and
         # runs ~3x slower with dynamic shapes. All tiles are padded to this size.
-        if frame_size is not None:
-            # Whole-frame mode (real-time video): one tile covers the frame, no overlap needed.
-            # Rounded up to a multiple of 4 so models with pixel-unshuffle accept the shape.
-            frame_w, frame_h = frame_size
-            self.tile_pad = 0
-            self.tile_w = self.io_w = -(-int(frame_w) // 4) * 4
-            self.tile_h = self.io_h = -(-int(frame_h) // 4) * 4
+        grid = _even_grid(frame_size, tile_pad, size_multiple, fits) if frame_size is not None else None
+        if grid is not None:
+            # One tile per frame when it fits; otherwise equal tiles instead of fixed squares, which
+            # avoids the mostly-padding edge tiles (1080p in 384+32 squares computes 1.45x the frame).
+            self.tile_w, self.tile_h, self.io_w, self.io_h = grid
         else:
+            max_io = math.isqrt(max_pixels) // tensor_scale
+            if tile + 2 * tile_pad > max_io:
+                tile = max(8, max_io - 2 * tile_pad)
+                self.tile_size = tile
             self.tile_w = self.tile_h = tile
             self.io_w = self.io_h = tile + 2 * tile_pad
 
@@ -179,7 +216,8 @@ class OnnxRealESRGANer:
 
         # Warmup: compile DirectML shaders so the first real tile isn't slow.
         warmup = np.zeros((1, self.io_h, self.io_w, 3), dtype=np.uint8)
-        session.run([OUTPUT_NAME], {INPUT_NAME: warmup})
+        with _RUN_LOCK:
+            session.run([OUTPUT_NAME], {INPUT_NAME: warmup, **self._extra_inputs})
 
         self.precision = 'fp16' if 'fp16' in os.path.basename(self._onnx_path).lower() else 'fp32'
         self.device = session.get_providers()[0]
@@ -205,6 +243,8 @@ class OnnxRealESRGANer:
         try:
             binding = self.session.io_binding()
             binding.bind_cpu_input(INPUT_NAME, slot.inp)
+            for name, value in self._extra_inputs.items():
+                binding.bind_cpu_input(name, value)
             binding.bind_cpu_output(OUTPUT_NAME, slot.out)
             slot.binding = binding
         except Exception:
@@ -228,10 +268,11 @@ class OnnxRealESRGANer:
 
     def _infer(self, slot):
         session = self.session
-        if slot.binding is not None:
-            session.run_with_iobinding(slot.binding)
-            return slot.out[0]
-        return session.run([OUTPUT_NAME], {INPUT_NAME: slot.inp})[0][0]
+        with _RUN_LOCK:
+            if slot.binding is not None:
+                session.run_with_iobinding(slot.binding)
+                return slot.out[0]
+            return session.run([OUTPUT_NAME], {INPUT_NAME: slot.inp, **self._extra_inputs})[0][0]
 
     def _infer_with_retry(self, slots, slot):
         failed_session = self.session
@@ -276,7 +317,7 @@ class OnnxRealESRGANer:
                 ))
         return metas
 
-    def enhance(self, img_bgr, progress_queue=None, outscale=None):
+    def enhance(self, img_bgr, progress_queue=None, outscale=None, progress_stage="upscale"):
         """Upscale a BGR uint8 image using tiled ONNX inference.
 
         Every tile is padded to the session's fixed input size and the padding is
@@ -350,7 +391,7 @@ class OnnxRealESRGANer:
                     free.put(slot)
                     with progress_lock:
                         done[0] += 1
-                        report_progress(progress_queue, "upscale", done[0], total)
+                        report_progress(progress_queue, progress_stage, done[0], total)
             except Exception as error:
                 fail(error)
 

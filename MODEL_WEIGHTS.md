@@ -40,6 +40,17 @@ Keep the GFPGAN `.pth` checkpoint at the path expected by
 `core/models/gfpganer.py`. GFPGAN is not an ONNX upscaling model and must not
 be converted with `scripts\export_onnx.py`.
 
+## FBCNN artifact removal (video upscaling pre-pass)
+
+Official source (Apache-2.0):
+
+- <https://github.com/jiaxi-jiang/FBCNN/releases> — `fbcnn_color.pth` from `v1.0`
+
+Place it at `weights/restore/fbcnn_color.pth` and run `scripts\export_onnx.py`,
+which writes `fbcnn_color_fp32.onnx` and `fbcnn_color_fp16.onnx` next to it
+(FP16 is used when present). The "Artifact removal" option in the video upscale
+panel stays disabled until one of these ONNX files exists.
+
 ## Real-time video models
 
 Real-time models belong in:

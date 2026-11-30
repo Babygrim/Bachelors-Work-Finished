@@ -11,7 +11,6 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image
 
 from core.config.constants import IMAGE_TILE_OVERLAP, IMAGE_TILE_SIZE
 from core.processing.output_size import is_target, output_plan
@@ -19,11 +18,86 @@ from core.services.app_logging import log_event
 from core.services.performance import gpu_memory_bytes, process_memory_bytes
 from core.services.realtime_video import RealTimeVideoProcessor
 from core.services.time_estimator import UpscalingTimeEstimator, format_time_estimate
-from core.application_modules.shared import SLIDER_DEFAULTS
 from core.services.ffmpeg_utils import find_ffmpeg_path
 
 # Frames buffered between the decode, GPU and encode stages of the video upscale pipeline.
 VIDEO_PIPELINE_DEPTH = 2
+# Final encode of upscaled/cut video. Upscaled detail is fine texture that a fast preset or a
+# higher CRF smears into blocking, undoing what the model added.
+_X264_ARGS = ["-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p"]
+# Hardware encoders run on the GPU's media engine, not the compute units the models use. Tried in
+# order; the first one this FFmpeg build and driver can open is used.
+# - Quick Sync (Intel iGPU, e.g. the i5-11400's UHD 730): on 1080p Real-ESRGAN output 3.6x faster
+#   than the x264 settings above, at higher PSNR (40.6 vs 39.1 dB) and ~10 % smaller files.
+# - AMF (Radeon): constant QP close to what x264 CRF 16 settles on. Not measured yet on the
+#   RX 6700 XT; scripts/benchmark_encoders.py compares all three on the target machine.
+HARDWARE_ENCODERS = (
+    ("h264_qsv", ["-c:v", "h264_qsv", "-preset", "veryslow", "-global_quality", "16", "-pix_fmt", "nv12"]),
+    ("h264_amf", ["-c:v", "h264_amf", "-usage", "transcoding", "-quality", "quality", "-rc", "cqp",
+                  "-qp_i", "16", "-qp_p", "16", "-qp_b", "18", "-pix_fmt", "nv12"]),
+)
+_selected_encoder = {}
+
+
+def _encoder_works(ffmpeg, codec_args):
+    try:
+        probe = subprocess.run(
+            [ffmpeg, "-v", "error", "-f", "lavfi", "-i", "color=size=256x144:rate=1",
+             "-frames:v", "1", *codec_args, "-f", "null", "-"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return probe.returncode == 0
+
+
+def _video_codec_args(ffmpeg):
+    """First working hardware H.264 encoder (probed once per FFmpeg binary), else libx264."""
+    if ffmpeg not in _selected_encoder:
+        name, args = next(
+            ((name, args) for name, args in HARDWARE_ENCODERS if _encoder_works(ffmpeg, args)),
+            ("libx264", _X264_ARGS),
+        )
+        _selected_encoder[ffmpeg] = args
+        log_event("video_encoder_selected", encoder=name)
+    return _selected_encoder[ffmpeg]
+
+
+def _video_output_args(ffmpeg, output_path):
+    return [
+        *_video_codec_args(ffmpeg),
+        "-c:a", "aac",
+        "-movflags", "+faststart",
+        str(output_path),
+    ]
+
+
+def _start_frame_encoder(ffmpeg, frame_size, fps, source_path, output_path, trim, log_file):
+    """FFmpeg process that encodes raw BGR frames from stdin and muxes the source audio in one pass."""
+    width, height = frame_size
+    args = [
+        ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
+        "-f", "rawvideo", "-pix_fmt", "bgr24", "-video_size", f"{width}x{height}",
+        "-framerate", f"{float(fps):.6f}", "-i", "pipe:0",
+    ]
+    if trim:
+        # Cut the audio to the same in/out range as the trimmed video frames.
+        args += ["-ss", f"{trim[0]:.3f}", "-t", f"{max(0.0, trim[1] - trim[0]):.3f}"]
+    args += ["-i", str(source_path), "-map", "0:v:0", "-map", "1:a?", "-shortest"]
+    return subprocess.Popen(
+        args + _video_output_args(ffmpeg, output_path),
+        stdin=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
+        stderr=log_file,
+    )
+
+
+def _encoder_error(log_file, message):
+    log_file.seek(0)
+    details = log_file.read()[-2000:].decode("utf-8", errors="replace").strip()
+    return RuntimeError(f"{message} {details}".strip())
 
 
 def save_image_dialog(media_module):
@@ -442,19 +516,7 @@ def export_video_clip_worker(media_module, source_path, output_path, trim, cance
                 str(source_path),
                 "-t",
                 f"{duration:.3f}",
-                "-c:v",
-                "libx264",
-                "-preset",
-                "veryfast",
-                "-crf",
-                "18",
-                "-pix_fmt",
-                "yuv420p",
-                "-c:a",
-                "aac",
-                "-movflags",
-                "+faststart",
-                str(output_path),
+                *_video_output_args(ffmpeg, output_path),
             ],
             check=True,
             stdout=subprocess.DEVNULL,
@@ -548,27 +610,32 @@ def upscale_video_worker(media_module, source_path, output_path, options, cancel
         media_module: MediaModule instance
         source_path: Source video path
         output_path: Output video path
-        options: Upscaling options (factor, model, keep_size)
+        options: Upscaling options (factor, model, keep_size, restore_mode, restore_strength)
         cancel_event: Event to signal cancellation
         trim: Optional (start_seconds, end_seconds) range; only that fragment is
             upscaled and the remuxed audio is cut to match, for quickly testing a
             model/factor before running the full video.
     """
     capture = cv2.VideoCapture(str(source_path))
-    writer = None
-    silent_output = f"{output_path}.silent.mp4"
+    encoder = None
+    encoder_log = tempfile.TemporaryFile()
     worker_started = time.monotonic()
     processing_started = worker_started
     frame_index = 0
     total = 0
     outcome = None
     processing_device = "CPU"
+    restore_mode = options.get("restore_mode", "off")
+    temporal_mode = options.get("temporal_denoise", "off")
 
     def finish_details(**extra):
         elapsed = time.monotonic() - worker_started
         return {
             "model": options["model"],
             "factor": options["factor"],
+            "restore_mode": restore_mode,
+            "restore_strength": options.get("restore_strength"),
+            "temporal_denoise": temporal_mode,
             "device": processing_device,
             "frames_processed": frame_index,
             "frames_total": total,
@@ -582,7 +649,10 @@ def upscale_video_worker(media_module, source_path, output_path, options, cancel
     try:
         if not capture.isOpened():
             raise RuntimeError(f"Could not open video: {Path(source_path).name}")
-        
+        ffmpeg = find_ffmpeg_path()
+        if ffmpeg is None:
+            raise RuntimeError("FFmpeg became unavailable before encoding the upscaled video.")
+
         fps = capture.get(cv2.CAP_PROP_FPS) or 30.0
         total = int(capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
         start_frame = 0
@@ -615,17 +685,32 @@ def upscale_video_worker(media_module, source_path, output_path, options, cancel
         
         if not is_cpu_model:
             from core.models.factory import create_upscaler, device_label
-            from core.models.weights import split_model_label
-            from core.services.upscalers.gpu_realtime import uses_full_frame
-            
-            # Whole-frame inference avoids the 448x448-per-384x384 tile padding (2.3x less GPU work at 540p).
-            full_frame = uses_full_frame(source_size, scale, split_model_label(options["model"])[0])
+
+            # One tile per frame when it fits the DirectML tensor limit, else the fewest equal tiles.
             upscaler = create_upscaler(
-                options["model"], scale, IMAGE_TILE_SIZE, IMAGE_TILE_OVERLAP,
-                frame_size=source_size if full_frame else None,
+                options["model"], scale, IMAGE_TILE_SIZE, IMAGE_TILE_OVERLAP, frame_size=source_size,
             )
             processing_device = device_label(upscaler)
-        
+
+        restorer = None
+        if restore_mode != "off":
+            from core.models.restorer import create_restorer
+
+            restorer = create_restorer(restore_mode, options.get("restore_strength", 50), source_size)
+
+        temporal = None
+        if temporal_mode != "off":
+            from core.processing.temporal_denoise import TemporalDenoiser
+            from core.services.opencl_device import opencl_is_discrete
+
+            # A discrete GPU has its own memory and runs the filter in a few ms next to the models.
+            # On an integrated GPU (shared memory and power budget) the CPU path is faster while a
+            # model is running and slows the model just as little, so OpenCL is used only when idle.
+            temporal = TemporalDenoiser(
+                temporal_mode,
+                use_gpu=opencl_is_discrete() or (upscaler is None and restorer is None),
+            )
+
         processing_started = time.monotonic()
         frame_index = 0
         
@@ -664,8 +749,14 @@ def upscale_video_worker(media_module, source_path, output_path, options, cancel
                     pass
             return None
 
+        def emit(source_frame):
+            if restorer is not None:
+                source_frame = restorer.enhance(source_frame)
+            return put(source_frames, (source_frame.shape[1::-1], source_frame))
+
         def read_frames():
-            # Decode + effects run here so they overlap GPU inference.
+            # Decode + temporal denoise + artifact removal run here so they overlap
+            # the upscaler. The temporal filter holds back `radius` frames of lookahead.
             frames_read = 0
             try:
                 while not interrupted():
@@ -675,13 +766,14 @@ def upscale_video_worker(media_module, source_path, output_path, options, cancel
                     if not success:
                         break
                     frames_read += 1
-                    image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)).convert("RGB")
-                    image = media_module._apply_effects(
-                        image, {"effects": SLIDER_DEFAULTS | {"Inversion": False}}
-                    )
-                    source_frame = cv2.cvtColor(np.array(image), cv2.COLOR_RGB2BGR)
-                    if not put(source_frames, (frame.shape[1::-1], source_frame)):
-                        return
+                    ready = temporal.push(frame) if temporal is not None else [frame]
+                    for ready_frame in ready:
+                        if not emit(ready_frame):
+                            return
+                if temporal is not None and not interrupted():
+                    for ready_frame in temporal.flush():
+                        if not emit(ready_frame):
+                            return
             except Exception as error:
                 fail(error)
             finally:
@@ -689,7 +781,7 @@ def upscale_video_worker(media_module, source_path, output_path, options, cancel
 
         def write_frames():
             # Resize + encode + progress run here so they overlap GPU inference.
-            nonlocal writer, frame_index
+            nonlocal encoder, frame_index
             try:
                 while True:
                     item = get(upscaled_frames)
@@ -702,18 +794,14 @@ def upscale_video_worker(media_module, source_path, output_path, options, cancel
                     if keep_source_size:
                         output = cv2.resize(output, source_frame_size, interpolation=cv2.INTER_AREA)
 
-                    if writer is None:
-                        height, width = output.shape[:2]
-                        writer = cv2.VideoWriter(
-                            silent_output,
-                            cv2.VideoWriter_fourcc(*"mp4v"),
-                            fps,
-                            (width, height),
+                    if encoder is None:
+                        encoder = _start_frame_encoder(
+                            ffmpeg, output.shape[1::-1], fps, source_path, output_path, trim, encoder_log
                         )
-                        if not writer.isOpened():
-                            raise RuntimeError(f"Could not create video: {output_path}")
-
-                    writer.write(output)
+                    try:
+                        encoder.stdin.write(memoryview(np.ascontiguousarray(output)).cast("B"))
+                    except OSError as error:
+                        raise _encoder_error(encoder_log, "The FFmpeg encoder stopped.") from error
                     frame_index += 1
 
                     elapsed_seconds = time.monotonic() - processing_started
@@ -787,52 +875,15 @@ def upscale_video_worker(media_module, source_path, output_path, options, cancel
         if cancel_event.is_set():
             return
         
-        if writer is None:
+        if encoder is None:
             raise RuntimeError("The video contains no readable frames.")
-        
-        writer.release()
-        writer = None
-        
-        # Remux video with audio using FFmpeg
-        ffmpeg = find_ffmpeg_path()
-        if ffmpeg is None:
-            raise RuntimeError(
-                "FFmpeg became unavailable while finalizing the upscaled video."
-            )
-        
-        ffmpeg_args = [ffmpeg, "-y", "-i", silent_output]
-        if trim:
-            # Cut the audio to the same in/out range as the trimmed video frames.
-            ffmpeg_args += ["-ss", f"{trim[0]:.3f}", "-t", f"{max(0.0, trim[1] - trim[0]):.3f}"]
-        ffmpeg_args += [
-            "-i",
-            str(source_path),
-            "-map",
-            "0:v:0",
-            "-map",
-            "1:a?",
-            "-c:v",
-            "libx264",
-            "-preset",
-            "veryfast",
-            "-crf",
-            "18",
-            "-pix_fmt",
-            "yuv420p",
-            "-c:a",
-            "aac",
-            "-movflags",
-            "+faststart",
-            "-shortest",
-            str(output_path),
-        ]
-        subprocess.run(
-            ffmpeg_args,
-            check=True,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.PIPE,
-            text=True,
-        )
+
+        with media_module._lock:
+            media_module._job.update(status="Finalizing video")
+            media_module._touch()
+        encoder.stdin.close()
+        if encoder.wait() != 0:
+            raise _encoder_error(encoder_log, f"FFmpeg exited with code {encoder.returncode}.")
     except Exception as error:
         outcome = "failed"
         log_event("video_upscale_failed", **finish_details(outcome=outcome, error=str(error)))
@@ -908,15 +959,22 @@ def upscale_video_worker(media_module, source_path, output_path, options, cancel
                 media_module._touch()
     finally:
         capture.release()
-        if writer is not None:
-            writer.release()
-        
+        if encoder is not None and encoder.poll() is None:
+            # Cancelled or failed mid-stream: the partial output is discarded below.
+            encoder.kill()
+            encoder.wait()
+        if encoder is not None and encoder.stdin and not encoder.stdin.closed:
+            try:
+                encoder.stdin.close()
+            except OSError:
+                pass
+        encoder_log.close()
+
         if cancel_event.is_set():
             if outcome is None:
                 log_event("video_upscale_cancelled", **finish_details(outcome="cancelled"))
             try:
                 Path(output_path).unlink(missing_ok=True)
-                Path(silent_output).unlink(missing_ok=True)
             except OSError:
                 pass
             
@@ -936,10 +994,8 @@ def upscale_video_worker(media_module, source_path, output_path, options, cancel
                         "error": None,
                     }
                     media_module._touch()
-        else:
-            Path(silent_output).unlink(missing_ok=True)
-            if media_module._job.get("status") == "Failed":
-                Path(output_path).unlink(missing_ok=True)
+        elif media_module._job.get("status") == "Failed":
+            Path(output_path).unlink(missing_ok=True)
         
         with media_module._lock:
             media_module._cancel_event = None

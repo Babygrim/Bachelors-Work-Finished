@@ -11,16 +11,20 @@ from core.config.constants import IMAGE_TILE_OVERLAP, IMAGE_TILE_SIZE
 import multiprocessing
 
 
-def upscale_image(input_image, progress_bar_queue, keep_size, model, face_restoration, upscale_factor):
-    """Upscale an image using the specified model."""
+def upscale_image(input_image, progress_bar_queue, keep_size, model, face_restoration, upscale_factor,
+                  restore_mode="off", restore_strength=50):
+    """Upscale an image using the specified model, optionally removing JPEG artifacts first."""
     upscale_factor = int(upscale_factor)
     outscale_factor = 1 / upscale_factor if keep_size else 1
 
     num_threads = max(2, min(multiprocessing.cpu_count() // 2, 4))
 
     start_time = time()
+    if restore_mode != "off":
+        input_image = _remove_artifacts(input_image, progress_bar_queue, restore_mode, restore_strength)
     upscaler = create_upscaler(
         model, upscale_factor, IMAGE_TILE_SIZE, IMAGE_TILE_OVERLAP, num_threads,
+        frame_size=input_image.size,
     )
     if face_restoration:
         upscaler_GFPGAN = GFPGANer(
@@ -41,6 +45,18 @@ def upscale_image(input_image, progress_bar_queue, keep_size, model, face_restor
     
     print(f"Upscaling completed in {time() - start_time:.2f} seconds.")
     return final_image
+
+
+def _remove_artifacts(image, progress_queue, mode, strength):
+    """FBCNN pass at the source resolution, so the upscaler does not sharpen JPEG blocking."""
+    from core.models.restorer import create_restorer
+
+    rgb = np.array(image.convert("RGB"))
+    restorer = create_restorer(mode, strength, (rgb.shape[1], rgb.shape[0]))
+    bgr = restorer.enhance(
+        cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR), progress_queue=progress_queue, progress_stage="restore"
+    )
+    return Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
 
 
 def resize_image(image, scale_factor):

@@ -69,6 +69,8 @@ class JobManager:
                     options["model"],
                     options["face_restoration"],
                     options["factor"],
+                    options.get("restore_mode", "off"),
+                    options.get("restore_strength", 50),
                 ]
             else:
                 return False
@@ -89,7 +91,11 @@ class JobManager:
             
             log_details = {"operation": operation, "image_size": list(image.size)}
             if operation == "upscale":
-                log_details.update(model=options["model"], factor=options["factor"])
+                log_details.update(
+                    model=options["model"],
+                    factor=options["factor"],
+                    restore_mode=options.get("restore_mode", "off"),
+                )
             self.module._job_thread = threading.Thread(
                 target=self._process_operation,
                 args=(function, image, arguments, self.module._cancel_event, log_details),

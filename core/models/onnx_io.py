@@ -66,12 +66,17 @@ def wrap_with_image_io(onnx_path):
     new_output = helper.make_tensor_value_info(
         OUTPUT_NAME, TensorProto.UINT8, [1, "out_height", "out_width", 3]
     )
+    # Inputs after the image (e.g. FBCNN's strength scalar) stay graph inputs; extra outputs are dropped.
+    initializer_names = {init.name for init in graph.initializer}
+    extra_inputs = [
+        value for value in graph.input[1:] if value.name not in initializer_names
+    ]
 
     nodes = list(pre) + list(graph.node) + list(post)
     del graph.node[:]
     graph.node.extend(nodes)
     del graph.input[:]
-    graph.input.extend([new_input])
+    graph.input.extend([new_input, *extra_inputs])
     del graph.output[:]
     graph.output.extend([new_output])
     # Stale shape annotations of the replaced tensors would conflict after the rewrite.
