@@ -7,7 +7,7 @@ class JobOperations:
     """Handle job/operation control, progress, and logging."""
 
     def start_operation(self, operation):
-        """Start a denoise or upscale operation."""
+        """Start a restore or upscale operation."""
         return self._job_manager.start_operation(operation)
 
     def _process_operation(self, function, image, arguments, cancel_event):

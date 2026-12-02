@@ -6,7 +6,6 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import cv2
-import numpy as np
 
 from core.config.constants import ROOT_DIR
 from core.services.app_logging import log_event
@@ -22,7 +21,7 @@ from core.services.upscalers.gpu_realtime import (
     is_gpu_realtime_model,
     uses_full_frame,
 )
-from core.services.upscalers.frame_cache import _shared_cache, _RealtimeFrameCache
+from core.services.upscalers.frame_cache import _shared_cache
 from core.services.encoders.h264_encoder import _AMFH264PreviewEncoder
 
 

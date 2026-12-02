@@ -138,15 +138,19 @@ class OnnxRealESRGANer:
         size_multiple (int): frame-sized tile inputs are rounded up to a multiple of this.
         max_tensor_pixels (int | None): override for the largest 64-channel tensor (in pixels)
             one inference may allocate; defaults to the measured limit in weights.py.
+        border (int): cv2 border mode that fills tiles cut short by the image edge up to the
+            fixed input size.
     """
 
     def __init__(self, scale, pth_path, tile=768, tile_pad=0, num_block=23, num_threads=2,
-                 frame_size=None, extra_inputs=None, size_multiple=4, max_tensor_pixels=None):
+                 frame_size=None, extra_inputs=None, size_multiple=4, max_tensor_pixels=None,
+                 border=cv2.BORDER_REPLICATE):
         self.scale = scale
         self.tile_size = tile
         self.tile_pad = tile_pad
         self.num_threads = max(1, int(num_threads))
         self._extra_inputs = dict(extra_inputs or {})
+        self._border = border
 
         base = os.path.splitext(pth_path)[0]
         fp_path = base + '.onnx'
@@ -291,7 +295,7 @@ class OnnxRealESRGANer:
         pad_h = self.io_h - region.shape[0]
         pad_w = self.io_w - region.shape[1]
         if pad_h or pad_w:
-            region = cv2.copyMakeBorder(region, 0, pad_h, 0, pad_w, cv2.BORDER_REPLICATE)
+            region = cv2.copyMakeBorder(region, 0, pad_h, 0, pad_w, self._border)
         dst[0] = region
 
     def _write_output(self, result, tile_out, meta):

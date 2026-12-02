@@ -1,8 +1,5 @@
 import threading
 
-import webview
-from PIL import Image
-
 from core.services.video_stream import VideoStreamServer
 from core.application_modules.media import MediaModule
 from core.application_modules.shared import SLIDER_DEFAULTS
@@ -67,9 +64,13 @@ class WebApp(MediaModule, VideoModule, OperationsModule, ModelManager, EffectsMa
             "enhancement": {
                 "factor": 2,
                 "keep_size": False,
+                # Upscale tab: also run the Restore-tab steps when upscaling.
+                "apply_restoration": True,
                 "face_restoration": False,
                 "restore_mode": "off",
                 "restore_strength": 50,
+                "denoise_mode": "off",
+                "denoise_strength": 15,
                 "temporal_denoise": "off",
                 "model": models[0] if models else "",
             },

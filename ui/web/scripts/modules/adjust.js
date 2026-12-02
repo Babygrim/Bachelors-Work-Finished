@@ -13,7 +13,7 @@ export function syncAdjustControls(next, pendingSettings) {
   document.querySelector('#inversion').checked = inversion;
 }
 
-export function bindAdjustControls(setSetting, runAction) {
+export function bindAdjustControls(setSetting) {
   document.querySelectorAll('.effect-slider').forEach((input) => input.addEventListener('input', () => {
     const output = document.querySelector(`[data-output="${input.dataset.setting}"]`);
     output.value = (Number(input.value) / 100).toFixed(2);
@@ -21,8 +21,5 @@ export function bindAdjustControls(setSetting, runAction) {
   }));
   document.querySelector('#inversion').addEventListener('change', (event) => {
     setSetting('Inversion', event.target.checked);
-  });
-  document.querySelector('#denoise-button').addEventListener('click', () => {
-    runAction('start_operation', 'denoise');
   });
 }

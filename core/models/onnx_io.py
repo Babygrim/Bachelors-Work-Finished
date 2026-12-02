@@ -13,6 +13,26 @@ INPUT_NAME = "frame"
 OUTPUT_NAME = "frame_out"
 
 
+def _image_input(in_name, model_dtype):
+    """Constants and nodes that turn the uint8 BGR NHWC graph input into the model's RGB NCHW input."""
+    constants = [
+        numpy_helper.from_array(np.asarray(np.float32(255.0)), "k_255"),
+        numpy_helper.from_array(np.array([2, 1, 0], dtype=np.int64), "k_flip"),
+    ]
+    nodes = [
+        helper.make_node("Cast", [INPUT_NAME], ["pre_f32"], to=TensorProto.FLOAT),
+        helper.make_node("Div", ["pre_f32", "k_255"], ["pre_unit"]),
+        helper.make_node("Gather", ["pre_unit", "k_flip"], ["pre_rgb"], axis=3),
+        helper.make_node("Transpose", ["pre_rgb"], ["pre_nchw"], perm=[0, 3, 1, 2]),
+    ]
+    if model_dtype == TensorProto.FLOAT16:
+        nodes.append(helper.make_node("Cast", ["pre_nchw"], [in_name], to=TensorProto.FLOAT16))
+    else:
+        nodes.append(helper.make_node("Identity", ["pre_nchw"], [in_name]))
+    value = helper.make_tensor_value_info(INPUT_NAME, TensorProto.UINT8, [1, "height", "width", 3])
+    return constants, nodes, value
+
+
 def wrap_with_image_io(onnx_path):
     """Return serialized ONNX bytes of the model wrapped with uint8 BGR NHWC input/output."""
     model = onnx.load(onnx_path)
@@ -32,23 +52,12 @@ def wrap_with_image_io(onnx_path):
     def const(name, array):
         return numpy_helper.from_array(np.asarray(array), name)
 
+    pre_constants, pre, new_input = _image_input(in_name, model_dtype)
     graph.initializer.extend([
-        const("k_255", np.float32(255.0)),
+        *pre_constants,
         const("k_zero", np.float32(0.0)),
         const("k_one", np.float32(1.0)),
-        const("k_flip", np.array([2, 1, 0], dtype=np.int64)),
     ])
-
-    pre = [
-        helper.make_node("Cast", [INPUT_NAME], ["pre_f32"], to=TensorProto.FLOAT),
-        helper.make_node("Div", ["pre_f32", "k_255"], ["pre_unit"]),
-        helper.make_node("Gather", ["pre_unit", "k_flip"], ["pre_rgb"], axis=3),
-        helper.make_node("Transpose", ["pre_rgb"], ["pre_nchw"], perm=[0, 3, 1, 2]),
-    ]
-    if model_dtype == TensorProto.FLOAT16:
-        pre.append(helper.make_node("Cast", ["pre_nchw"], [in_name], to=TensorProto.FLOAT16))
-    else:
-        pre.append(helper.make_node("Identity", ["pre_nchw"], [in_name]))
 
     post = [
         helper.make_node("Cast", [raw_name], ["post_f32"], to=TensorProto.FLOAT),
@@ -60,9 +69,6 @@ def wrap_with_image_io(onnx_path):
         helper.make_node("Transpose", ["post_bgr"], [OUTPUT_NAME], perm=[0, 2, 3, 1]),
     ]
 
-    new_input = helper.make_tensor_value_info(
-        INPUT_NAME, TensorProto.UINT8, [1, "height", "width", 3]
-    )
     new_output = helper.make_tensor_value_info(
         OUTPUT_NAME, TensorProto.UINT8, [1, "out_height", "out_width", 3]
     )
@@ -80,5 +86,40 @@ def wrap_with_image_io(onnx_path):
     del graph.output[:]
     graph.output.extend([new_output])
     # Stale shape annotations of the replaced tensors would conflict after the rewrite.
+    del graph.value_info[:]
+    return model.SerializeToString()
+
+
+def branch_with_image_input(model, tensor_name, output_name="branch_out"):
+    """Serialized ONNX of only the nodes `tensor_name` depends on, fed a uint8 BGR NHWC image.
+
+    `model` (an onnx.ModelProto, modified in place) must compute the tensor from its first input
+    alone. The tensor is returned as float32 under `output_name`; e.g. FBCNN's quality estimate
+    without running its decoder.
+    """
+    graph = model.graph
+    model_input = graph.input[0]
+    producers = {name: index for index, node in enumerate(graph.node) for name in node.output}
+    keep = set()
+    pending = [tensor_name]
+    while pending:
+        index = producers.get(pending.pop())
+        if index is not None and index not in keep:
+            keep.add(index)
+            pending.extend(graph.node[index].input)
+    nodes = [node for index, node in enumerate(graph.node) if index in keep]
+    used = {name for node in nodes for name in node.input}
+    initializers = [init for init in graph.initializer if init.name in used]
+
+    constants, pre, new_input = _image_input(model_input.name, model_input.type.tensor_type.elem_type)
+    cast = helper.make_node("Cast", [tensor_name], [output_name], to=TensorProto.FLOAT)
+    del graph.node[:]
+    graph.node.extend([*pre, *nodes, cast])
+    del graph.initializer[:]
+    graph.initializer.extend([*initializers, *constants])
+    del graph.input[:]
+    graph.input.extend([new_input])
+    del graph.output[:]
+    graph.output.extend([helper.make_tensor_value_info(output_name, TensorProto.FLOAT, None)])
     del graph.value_info[:]
     return model.SerializeToString()

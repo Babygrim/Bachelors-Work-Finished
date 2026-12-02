@@ -46,10 +46,11 @@ def model_name(path):
 # Compact (SRVGGNetCompact, ~1-2 MB) checkpoints; the RRDBNet models are much heavier.
 _COMPACT_MODEL_MARKERS = ("realesr-general", "animevideo", "compact")
 # RRDBNet models run 64-channel convolutions at the *output* resolution, so one inference needs an
-# output-sized tensor of that width. DirectML fails with 887A0001 above ~1.45 GB (fp16: 3456^2 at 8x
-# fails, 3328^2 works; fp32: 5.76 Mpx fails, 3.69 Mpx works) and then leaves the process without a
-# usable DML device. The limit is kept ~10 % below the largest verified output.
-_MAX_RRDB_OUTPUT_PIXELS_FP16 = 3200 * 3200
+# output-sized tensor of that width. DirectML fails with 887A0001 above a size that depends on the
+# model and then leaves the process without a usable DML device. Largest working / smallest failing
+# output on an RX 6700 XT: fp16 4x 3072^2 / 3088^2 (the lowest; 8x works at 3328^2, 2x at 3200^2),
+# fp32 2x and 4x 2176^2 / 2256^2. The limit is kept ~10 % below the largest working 4x output.
+_MAX_RRDB_OUTPUT_PIXELS_FP16 = 2880 * 2880
 
 
 def max_rrdb_output_pixels(model_stem):

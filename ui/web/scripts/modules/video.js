@@ -1,4 +1,3 @@
-import { bindRestoreControls } from './enhance.js';
 import { setMuteButton } from './realtime_audio.js';
 
 const $$ = (selector) => document.querySelector(selector);
@@ -19,7 +18,7 @@ function positionTrimHandles(start, end, duration) {
 }
 
 // Called from app.js on every state refresh; keeps the trim handles, label and the
-// upscale-panel note in sync with the backend's trim range for the current video.
+// upscale/restore-panel notes in sync with the backend's trim range for the current video.
 export function syncTrimTimeline(next) {
   const video = next?.video;
   if (!video || !$$('#trim-track')) return;
@@ -32,9 +31,11 @@ export function syncTrimTimeline(next) {
   $$('#trim-label').textContent = hasTrim
     ? `Test clip ${formatClock(start)}\u2013${formatClock(end)} (${formatClock(end - start)})`
     : 'Full video selected';
-  $$('#video-trim-note').textContent = hasTrim
-    ? `"Upscale video" will only process the ${formatClock(end - start)} test clip above.`
-    : `"Upscale video" will process the full ${formatClock(duration)} video.`;
+  const scope = hasTrim
+    ? `only process the ${formatClock(end - start)} test clip above`
+    : `process the full ${formatClock(duration)} video`;
+  $$('#video-trim-note').textContent = `"Upscale video" will ${scope}.`;
+  $$('#video-restore-trim-note').textContent = `"Restore video" will ${scope}.`;
   const running = Boolean(next.job?.running);
   $$('#trim-handle-start').disabled = running;
   $$('#trim-handle-end').disabled = running;
@@ -245,10 +246,6 @@ export function bindVideoControls({
   });
   $('#video-model-select').addEventListener('change', (event) => {
     setSetting('model', event.target.value);
-  });
-  bindRestoreControls('video-', setSetting);
-  $('#video-temporal-denoise').addEventListener('change', (event) => {
-    setSetting('temporal_denoise', event.target.value);
   });
   $('#video-size').addEventListener('click', () => {
     setVideoNativeSize(!getVideoNativeSize());

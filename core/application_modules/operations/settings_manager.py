@@ -1,10 +1,22 @@
 """Settings management for media operations."""
 
 from core.application_modules.shared import SLIDER_DEFAULTS, SLIDER_RANGES
+from core.models.denoiser import DENOISE_MODES, MAX_SIGMA
 from core.models.restorer import RESTORE_MODES, restoration_model
 from core.processing.temporal_denoise import TEMPORAL_MODES
 from core.processing.output_size import is_target
 from core.services.app_logging import log_event
+
+# Enhancement settings shown on the Restore tab (reset with its scope, not with Upscale's).
+RESTORE_KEYS = (
+    "restore_mode",
+    "restore_strength",
+    "denoise_mode",
+    "denoise_strength",
+    "face_restoration",
+    "temporal_denoise",
+)
+BOOLEAN_KEYS = ("keep_size", "apply_restoration", "face_restoration")
 
 
 def _get_available_modules(entry):
@@ -56,7 +68,7 @@ def _validate_setting_value(key, value, entry):
     if key == "model":
         return True, None
     
-    if key in ("keep_size", "face_restoration"):
+    if key in BOOLEAN_KEYS:
         return True, None
 
     if key == "restore_mode":
@@ -71,12 +83,17 @@ def _validate_setting_value(key, value, entry):
             return False, f"Invalid temporal denoise mode: {value}"
         return True, None
 
-    if key == "restore_strength":
+    if key == "denoise_mode":
+        if value not in DENOISE_MODES:
+            return False, f"Invalid denoise mode: {value}"
+        return True, None
+
+    if key in ("restore_strength", "denoise_strength"):
         try:
             int(value)
             return True, None
         except (ValueError, TypeError):
-            return False, "Restore strength must be an integer"
+            return False, f"Invalid value for {key}"
 
     return False, f"Unknown setting: {key}"
 
@@ -158,12 +175,14 @@ class SettingsManager:
                 if value not in choices:
                     return False
                 entry["settings"]["enhancement"][key] = value
-            elif key in ("keep_size", "face_restoration"):
+            elif key in BOOLEAN_KEYS:
                 entry["settings"]["enhancement"][key] = bool(value)
-            elif key in ("restore_mode", "temporal_denoise"):
+            elif key in ("restore_mode", "temporal_denoise", "denoise_mode"):
                 entry["settings"]["enhancement"][key] = value
             elif key == "restore_strength":
                 entry["settings"]["enhancement"][key] = max(0, min(100, int(value)))
+            elif key == "denoise_strength":
+                entry["settings"]["enhancement"][key] = max(0, min(MAX_SIGMA, int(value)))
             else:
                 return False
             
@@ -175,8 +194,8 @@ class SettingsManager:
         """Reset settings to defaults.
 
         Args:
-            scope: 'adjust' (image effects), 'upscale' (upscale settings) or None for everything
-                that applies to the current media.
+            scope: 'adjust' (image effects), 'restore' (Restore tab), 'upscale' (upscale settings)
+                or None for everything that applies to the current media.
 
         Returns:
             True if successful, False otherwise
@@ -185,18 +204,21 @@ class SettingsManager:
             entry = self.module._current()
             if not entry or entry["image_loading"] or self.module._job["running"]:
                 return False
-            if entry["kind"] == "image":
-                if scope in (None, "adjust"):
-                    entry["settings"]["effects"] = {**SLIDER_DEFAULTS, "Inversion": False}
-                if scope in (None, "upscale"):
-                    entry["settings"]["enhancement"] = self.module._default_settings()["enhancement"]
-                self.module._touch(preview=scope in (None, "adjust"))
-            elif scope in (None, "upscale"):
-                enhancement = self.module._default_settings()["enhancement"]
+            is_image = entry["kind"] == "image"
+            if is_image and scope in (None, "adjust"):
+                entry["settings"]["effects"] = {**SLIDER_DEFAULTS, "Inversion": False}
+            defaults = self.module._default_settings()["enhancement"]
+            if not is_image:
                 # The default 2x option may be merged into a 1080p option for this video.
                 first_option = self.module._video_output_options(entry)[0]["factor"]
                 models = self.module._video_models_for_factor(first_option, entry)
-                enhancement.update(factor=first_option, model=models[0] if models else "")
-                entry["settings"]["enhancement"] = enhancement
-                self.module._touch()
+                defaults.update(factor=first_option, model=models[0] if models else "")
+            enhancement = entry["settings"]["enhancement"]
+            if scope in (None, "restore"):
+                enhancement.update({key: defaults[key] for key in RESTORE_KEYS})
+            if scope in (None, "upscale"):
+                enhancement.update(
+                    {key: value for key, value in defaults.items() if key not in RESTORE_KEYS}
+                )
+            self.module._touch(preview=is_image and scope in (None, "adjust"))
         return True

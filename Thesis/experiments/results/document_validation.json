@@ -1,0 +1,139 @@
+{
+  "pdf_sha256": "1a5c5ec09232cd2116d7559cac8f4e95f179d8a4ac608fc593e482ac2de2124d",
+  "pages": 90,
+  "intro_physical_page": 6,
+  "main_text_characters_with_spaces": 130333,
+  "character_count_definition": "pdftotext -layout, intro through conclusions; whitespace normalized",
+  "totals": {
+    "totalfigures": 22,
+    "totaltables": 15,
+    "totalreferences": 36
+  },
+  "fonts": [
+    "/DWNTRA+TimesNewRomanPS-BoldMT",
+    "/NAHCEU+TimesNewRomanPS-ItalicMT",
+    "/OJFNKL+Consolas",
+    "/UACRXE+TeXGyreTermesMath-Regular-Identity-H",
+    "/VGPCXC+TimesNewRomanPSMT"
+  ],
+  "checks": {
+    "pages_80_to_90": true,
+    "main_text_130k_to_180k": true,
+    "a4_all_pages": true,
+    "numbering_from_intro_only": true,
+    "no_text_outside_page": true,
+    "no_unresolved_or_overfull_tex": true,
+    "reference_counter_matches": true,
+    "no_placeholder_text": true,
+    "starts_with_ua_then_en_abstract": true,
+    "contents_on_separate_page": true,
+    "figures_near_first_reference": true,
+    "all_table_cells_have_borders": true,
+    "all_table_captions_italic": true,
+    "comparisons_vertical_and_moderate_size": true,
+    "code_screenshots_match_sources_and_pdf": true,
+    "no_text_code_listings": true
+  },
+  "numbering_errors": [],
+  "text_outside_page": [],
+  "tex_problems": [],
+  "figure_reference_errors": [],
+  "table_grid_errors": [],
+  "table_caption_errors": [],
+  "comparison_errors": [],
+  "comparison_pages": [
+    {
+      "page": 63,
+      "panels": 4,
+      "widths_cm": [
+        8.0,
+        8.0,
+        8.0,
+        8.0
+      ]
+    },
+    {
+      "page": 65,
+      "panels": 3,
+      "widths_cm": [
+        6.6,
+        6.6,
+        6.6
+      ]
+    },
+    {
+      "page": 67,
+      "panels": 4,
+      "widths_cm": [
+        8.0,
+        8.0,
+        8.0,
+        8.0
+      ]
+    },
+    {
+      "page": 69,
+      "panels": 4,
+      "widths_cm": [
+        8.0,
+        8.0,
+        8.0,
+        8.0
+      ]
+    },
+    {
+      "page": 75,
+      "panels": 3,
+      "widths_cm": [
+        10.8,
+        10.8,
+        10.8
+      ]
+    },
+    {
+      "page": 77,
+      "panels": 3,
+      "widths_cm": [
+        6.6,
+        6.6,
+        6.6
+      ]
+    }
+  ],
+  "code_screenshot_errors": [],
+  "code_screenshot_pages": [
+    {
+      "name": "run-experiments",
+      "page": 84
+    },
+    {
+      "name": "probe-video",
+      "page": 85
+    },
+    {
+      "name": "build-document",
+      "page": 85
+    },
+    {
+      "name": "tile-grid",
+      "page": 86
+    },
+    {
+      "name": "temporal-window",
+      "page": 87
+    },
+    {
+      "name": "encoder-probe",
+      "page": 88
+    },
+    {
+      "name": "quality-metrics",
+      "page": 89
+    },
+    {
+      "name": "warm-inference",
+      "page": 89
+    }
+  ],
+  "visual_review": "Separate rendered-page inspection is required; not inferred by this script."
+}

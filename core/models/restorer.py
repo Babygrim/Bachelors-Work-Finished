@@ -22,6 +22,8 @@ _TILE = 960
 _TILE_PAD = 32
 # Three 2x downsamplings.
 _SIZE_MULTIPLE = 8
+# Side of the crops the auto-strength probe looks at.
+_PROBE_CROP = 512
 
 
 def restore_directory():
@@ -81,8 +83,76 @@ def strength_value(mode, strength):
     return max(0, min(100, int(strength))) / 100
 
 
-def create_restorer(mode, strength, frame_size):
-    """Build the DirectML FBCNN restorer for frames of `frame_size` (width, height)."""
+def _probe_crops(image):
+    """Centre crop and the centres of the four quadrants, up to _PROBE_CROP px, multiples of 8."""
+    height, width = image.shape[:2]
+    crop_w = min(_PROBE_CROP, width) // _SIZE_MULTIPLE * _SIZE_MULTIPLE
+    crop_h = min(_PROBE_CROP, height) // _SIZE_MULTIPLE * _SIZE_MULTIPLE
+    if crop_w == 0 or crop_h == 0:
+        return []
+    corners = {
+        (
+            min(max(0, round(width * fx - crop_w / 2)), width - crop_w),
+            min(max(0, round(height * fy - crop_h / 2)), height - crop_h),
+        )
+        for fx, fy in ((0.5, 0.5), (0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75))
+    }
+    return [image[y:y + crop_h, x:x + crop_w] for x, y in sorted(corners)]
+
+
+def predict_strength(images):
+    """FBCNN's own estimate of how compressed `images` (BGR uint8) are, as 1 - QF/100.
+
+    Only the network's quality-prediction branch runs, on a few crops of every image; the median
+    is used for the whole image or video. Letting the full model predict instead would judge
+    every tile and frame separately and clean neighbouring tiles or consecutive frames with
+    different strengths. Returns -1 (per-tile prediction) when the model has no such branch.
+    """
+    import onnx
+    import onnxruntime as ort
+
+    from core.models.onnx_io import INPUT_NAME, branch_with_image_input
+    from core.models.onnx_realesrganer import _RUN_LOCK
+
+    path = restoration_model()
+    crops = [crop for image in images for crop in _probe_crops(image)]
+    if path is None or not crops:
+        return -1.0
+    model = onnx.load(str(path))
+    # FBCNN.forward feeds torch.where(strength < 0, predicted, strength) to the decoder.
+    predicted = next((node.input[1] for node in model.graph.node if node.op_type == "Where"), None)
+    if predicted is None:
+        return -1.0
+    options = ort.SessionOptions()
+    crop_h, crop_w = crops[0].shape[:2]
+    if all(crop.shape[:2] == (crop_h, crop_w) for crop in crops):
+        options.add_free_dimension_override_by_name("height", crop_h)
+        options.add_free_dimension_override_by_name("width", crop_w)
+    session = ort.InferenceSession(
+        branch_with_image_input(model, predicted),
+        sess_options=options,
+        providers=["DmlExecutionProvider", "CPUExecutionProvider"],
+    )
+    values = []
+    with _RUN_LOCK:
+        for crop in crops:
+            output = session.run(None, {INPUT_NAME: np.ascontiguousarray(crop)[None]})[0]
+            values.append(float(np.asarray(output).reshape(-1)[0]))
+    return float(np.clip(np.median(values), 0.0, 1.0))
+
+
+def resolve_strength(mode, strength, samples=()):
+    """Strength input for a restore pass: the manual slider, or one prediction over `samples`."""
+    if mode == "auto":
+        return predict_strength(samples)
+    return strength_value(mode, strength)
+
+
+def create_restorer(strength_input, frame_size):
+    """Build the DirectML FBCNN restorer for frames of `frame_size` (width, height).
+
+    `strength_input` comes from resolve_strength() (1 - QF/100, or -1 to predict per tile).
+    """
     from core.models.onnx_realesrganer import OnnxRealESRGANer
 
     path = restoration_model()
@@ -91,7 +161,7 @@ def create_restorer(mode, strength, frame_size):
             "Artifact removal needs weights/restore/fbcnn_color.pth exported with "
             "scripts/export_onnx.py."
         )
-    value = np.array([[strength_value(mode, strength)]], dtype=np.float32)
+    value = np.array([[strength_input]], dtype=np.float32)
     return OnnxRealESRGANer(
         scale=1,
         pth_path=str(path),

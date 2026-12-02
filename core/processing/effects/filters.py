@@ -6,7 +6,6 @@ from PIL import Image, ImageOps
 from skimage.restoration import richardson_lucy
 from skimage.util import img_as_float, img_as_ubyte
 
-from core.processing.noise import estimate_noise_sigma
 from core.services.opencl_device import opencl_available
 
 
@@ -23,22 +22,23 @@ def invert_colors(image):
 
 # Calibrated on scikit-image's astronaut/coffee/chelsea photos with Gaussian noise of std 2..30:
 # a bilateral filter whose colour sigma is 3.5x the estimated noise beat OpenCV's NL-means at every
-# level (by 1-4 dB) and is ~30x faster.
+# level (by 1-4 dB) and is ~30x faster. FFDNet (core/models/denoiser.py) beats it by another
+# 1.1-3.9 dB at std 5-40, so this is only the fallback when its weights are missing.
 _BILATERAL_DIAMETER = 9
 _BILATERAL_COLOR_PER_SIGMA = 3.5
 _BILATERAL_SPACE_SIGMA = 5
 
 
-def denoise_image(input_image, progress_bar_queue):
-    """Edge-preserving denoise with strength matched to the image's estimated noise level."""
-    rgb = np.array(input_image.convert("RGB"))
-    sigma = estimate_noise_sigma(rgb)
+def bilateral_denoise(image, sigma):
+    """Edge-preserving denoise of a uint8 image for noise std `sigma` (8-bit levels)."""
+    # OpenCL builds a kernel for every colour sigma and caches it, also on disk: a new value took
+    # ~450 ms at 12 MP on an RX 6700 XT, twice the CPU filter. A whole number reuses the kernels
+    # and moves PSNR by < 0.005 dB.
+    sigma_color = float(round(_BILATERAL_COLOR_PER_SIGMA * sigma))
     # OpenCL: ~6x faster than the CPU on a 12 MP image (65 vs 397 ms on Intel UHD).
-    source = cv2.UMat(rgb) if opencl_available() else rgb
-    denoised = cv2.bilateralFilter(
-        source, _BILATERAL_DIAMETER, _BILATERAL_COLOR_PER_SIGMA * sigma, _BILATERAL_SPACE_SIGMA
-    )
-    return Image.fromarray(denoised.get() if isinstance(denoised, cv2.UMat) else denoised)
+    source = cv2.UMat(image) if opencl_available() else image
+    denoised = cv2.bilateralFilter(source, _BILATERAL_DIAMETER, sigma_color, _BILATERAL_SPACE_SIGMA)
+    return denoised.get() if isinstance(denoised, cv2.UMat) else denoised
 
 
 def motion_blur_psf(length=15, angle=0):

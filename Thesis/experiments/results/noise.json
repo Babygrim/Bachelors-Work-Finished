@@ -1,0 +1,974 @@
+[
+  {
+    "image": "astronaut",
+    "sigma": 10,
+    "seed": 2026,
+    "estimated_sigma": 9.389671361502348,
+    "method": "Noisy",
+    "psnr": 28.577310214637855,
+    "ssim": 0.633806948707523
+  },
+  {
+    "image": "astronaut",
+    "sigma": 10,
+    "seed": 2026,
+    "estimated_sigma": 9.389671361502348,
+    "method": "Bilateral Auto",
+    "psnr": 34.344206274524936,
+    "ssim": 0.8557071550064044
+  },
+  {
+    "image": "astronaut",
+    "sigma": 10,
+    "seed": 2026,
+    "estimated_sigma": 9.389671361502348,
+    "method": "FFDNet Auto",
+    "psnr": 36.60951820398202,
+    "ssim": 0.881339488127015
+  },
+  {
+    "image": "astronaut",
+    "sigma": 10,
+    "seed": 2026,
+    "estimated_sigma": 9.389671361502348,
+    "method": "FFDNet Known",
+    "psnr": 36.60501506366922,
+    "ssim": 0.8811949677270734
+  },
+  {
+    "image": "astronaut",
+    "sigma": 10,
+    "seed": 2027,
+    "estimated_sigma": 9.472036899761141,
+    "method": "Noisy",
+    "psnr": 28.579994312529568,
+    "ssim": 0.633940002567901
+  },
+  {
+    "image": "astronaut",
+    "sigma": 10,
+    "seed": 2027,
+    "estimated_sigma": 9.472036899761141,
+    "method": "Bilateral Auto",
+    "psnr": 34.335604678427465,
+    "ssim": 0.8556564478146497
+  },
+  {
+    "image": "astronaut",
+    "sigma": 10,
+    "seed": 2027,
+    "estimated_sigma": 9.472036899761141,
+    "method": "FFDNet Auto",
+    "psnr": 36.60534502911949,
+    "ssim": 0.8813745172853772
+  },
+  {
+    "image": "astronaut",
+    "sigma": 10,
+    "seed": 2027,
+    "estimated_sigma": 9.472036899761141,
+    "method": "FFDNet Known",
+    "psnr": 36.59237750073779,
+    "ssim": 0.88113378233525
+  },
+  {
+    "image": "astronaut",
+    "sigma": 10,
+    "seed": 2028,
+    "estimated_sigma": 9.554402438019933,
+    "method": "Noisy",
+    "psnr": 28.570182288955035,
+    "ssim": 0.6336725435663646
+  },
+  {
+    "image": "astronaut",
+    "sigma": 10,
+    "seed": 2028,
+    "estimated_sigma": 9.554402438019933,
+    "method": "Bilateral Auto",
+    "psnr": 34.35408128281229,
+    "ssim": 0.8558630383213092
+  },
+  {
+    "image": "astronaut",
+    "sigma": 10,
+    "seed": 2028,
+    "estimated_sigma": 9.554402438019933,
+    "method": "FFDNet Auto",
+    "psnr": 36.62135375009305,
+    "ssim": 0.8817483677979538
+  },
+  {
+    "image": "astronaut",
+    "sigma": 10,
+    "seed": 2028,
+    "estimated_sigma": 9.554402438019933,
+    "method": "FFDNet Known",
+    "psnr": 36.609087168717664,
+    "ssim": 0.8815155084202707
+  },
+  {
+    "image": "astronaut",
+    "sigma": 25,
+    "seed": 2026,
+    "estimated_sigma": 21.909233176838814,
+    "method": "Noisy",
+    "psnr": 20.864036650214082,
+    "ssim": 0.3349884607218406
+  },
+  {
+    "image": "astronaut",
+    "sigma": 25,
+    "seed": 2026,
+    "estimated_sigma": 21.909233176838814,
+    "method": "Bilateral Auto",
+    "psnr": 28.32391615279539,
+    "ssim": 0.6819513260095525
+  },
+  {
+    "image": "astronaut",
+    "sigma": 25,
+    "seed": 2026,
+    "estimated_sigma": 21.909233176838814,
+    "method": "FFDNet Auto",
+    "psnr": 31.149555884522776,
+    "ssim": 0.7987376613051435
+  },
+  {
+    "image": "astronaut",
+    "sigma": 25,
+    "seed": 2026,
+    "estimated_sigma": 21.909233176838814,
+    "method": "FFDNet Known",
+    "psnr": 31.26516833504251,
+    "ssim": 0.8096701552931954
+  },
+  {
+    "image": "astronaut",
+    "sigma": 25,
+    "seed": 2027,
+    "estimated_sigma": 21.99159871509761,
+    "method": "Noisy",
+    "psnr": 20.868131337734223,
+    "ssim": 0.3347226908232977
+  },
+  {
+    "image": "astronaut",
+    "sigma": 25,
+    "seed": 2027,
+    "estimated_sigma": 21.99159871509761,
+    "method": "Bilateral Auto",
+    "psnr": 28.33035333756589,
+    "ssim": 0.6823756475312002
+  },
+  {
+    "image": "astronaut",
+    "sigma": 25,
+    "seed": 2027,
+    "estimated_sigma": 21.99159871509761,
+    "method": "FFDNet Auto",
+    "psnr": 31.182204057834035,
+    "ssim": 0.8015372307515422
+  },
+  {
+    "image": "astronaut",
+    "sigma": 25,
+    "seed": 2027,
+    "estimated_sigma": 21.99159871509761,
+    "method": "FFDNet Known",
+    "psnr": 31.267174106997743,
+    "ssim": 0.8103017630896651
+  },
+  {
+    "image": "astronaut",
+    "sigma": 25,
+    "seed": 2028,
+    "estimated_sigma": 21.99159871509761,
+    "method": "Noisy",
+    "psnr": 20.857231939593504,
+    "ssim": 0.3351213256086196
+  },
+  {
+    "image": "astronaut",
+    "sigma": 25,
+    "seed": 2028,
+    "estimated_sigma": 21.99159871509761,
+    "method": "Bilateral Auto",
+    "psnr": 28.337463266751037,
+    "ssim": 0.6816879901886393
+  },
+  {
+    "image": "astronaut",
+    "sigma": 25,
+    "seed": 2028,
+    "estimated_sigma": 21.99159871509761,
+    "method": "FFDNet Auto",
+    "psnr": 31.18972881558147,
+    "ssim": 0.7997369820280628
+  },
+  {
+    "image": "astronaut",
+    "sigma": 25,
+    "seed": 2028,
+    "estimated_sigma": 21.99159871509761,
+    "method": "FFDNet Known",
+    "psnr": 31.29512397319288,
+    "ssim": 0.8102750236637942
+  },
+  {
+    "image": "astronaut",
+    "sigma": 40,
+    "seed": 2026,
+    "estimated_sigma": 33.35804299481097,
+    "method": "Noisy",
+    "psnr": 17.088496390713,
+    "ssim": 0.218383866734543
+  },
+  {
+    "image": "astronaut",
+    "sigma": 40,
+    "seed": 2026,
+    "estimated_sigma": 33.35804299481097,
+    "method": "Bilateral Auto",
+    "psnr": 25.070791348634714,
+    "ssim": 0.5474640693459568
+  },
+  {
+    "image": "astronaut",
+    "sigma": 40,
+    "seed": 2026,
+    "estimated_sigma": 33.35804299481097,
+    "method": "FFDNet Auto",
+    "psnr": 27.68124892541374,
+    "ssim": 0.7325550098274922
+  },
+  {
+    "image": "astronaut",
+    "sigma": 40,
+    "seed": 2026,
+    "estimated_sigma": 33.35804299481097,
+    "method": "FFDNet Known",
+    "psnr": 27.80186976579357,
+    "ssim": 0.7622260346915049
+  },
+  {
+    "image": "astronaut",
+    "sigma": 40,
+    "seed": 2027,
+    "estimated_sigma": 33.440408533069764,
+    "method": "Noisy",
+    "psnr": 17.092390309270126,
+    "ssim": 0.21793808945900953
+  },
+  {
+    "image": "astronaut",
+    "sigma": 40,
+    "seed": 2027,
+    "estimated_sigma": 33.440408533069764,
+    "method": "Bilateral Auto",
+    "psnr": 25.068942504501642,
+    "ssim": 0.5476155338794071
+  },
+  {
+    "image": "astronaut",
+    "sigma": 40,
+    "seed": 2027,
+    "estimated_sigma": 33.440408533069764,
+    "method": "FFDNet Auto",
+    "psnr": 27.73390938199084,
+    "ssim": 0.7396357715353306
+  },
+  {
+    "image": "astronaut",
+    "sigma": 40,
+    "seed": 2027,
+    "estimated_sigma": 33.440408533069764,
+    "method": "FFDNet Known",
+    "psnr": 27.791520697697486,
+    "ssim": 0.76255628320277
+  },
+  {
+    "image": "astronaut",
+    "sigma": 40,
+    "seed": 2028,
+    "estimated_sigma": 33.440408533069764,
+    "method": "Noisy",
+    "psnr": 17.081416393868974,
+    "ssim": 0.2184799531865007
+  },
+  {
+    "image": "astronaut",
+    "sigma": 40,
+    "seed": 2028,
+    "estimated_sigma": 33.440408533069764,
+    "method": "Bilateral Auto",
+    "psnr": 25.069758918423908,
+    "ssim": 0.5468370061989677
+  },
+  {
+    "image": "astronaut",
+    "sigma": 40,
+    "seed": 2028,
+    "estimated_sigma": 33.440408533069764,
+    "method": "FFDNet Auto",
+    "psnr": 27.734208770499052,
+    "ssim": 0.7346335614785423
+  },
+  {
+    "image": "astronaut",
+    "sigma": 40,
+    "seed": 2028,
+    "estimated_sigma": 33.440408533069764,
+    "method": "FFDNet Known",
+    "psnr": 27.82149962767521,
+    "ssim": 0.7623980308192273
+  },
+  {
+    "image": "coffee",
+    "sigma": 10,
+    "seed": 2026,
+    "estimated_sigma": 10.78988551190182,
+    "method": "Noisy",
+    "psnr": 28.400464284714598,
+    "ssim": 0.6421372845711917
+  },
+  {
+    "image": "coffee",
+    "sigma": 10,
+    "seed": 2026,
+    "estimated_sigma": 10.78988551190182,
+    "method": "Bilateral Auto",
+    "psnr": 33.87053138496452,
+    "ssim": 0.8919740194275622
+  },
+  {
+    "image": "coffee",
+    "sigma": 10,
+    "seed": 2026,
+    "estimated_sigma": 10.78988551190182,
+    "method": "FFDNet Auto",
+    "psnr": 35.76216053202061,
+    "ssim": 0.927628168723481
+  },
+  {
+    "image": "coffee",
+    "sigma": 10,
+    "seed": 2026,
+    "estimated_sigma": 10.78988551190182,
+    "method": "FFDNet Known",
+    "psnr": 35.93949043216081,
+    "ssim": 0.9308358167972363
+  },
+  {
+    "image": "coffee",
+    "sigma": 10,
+    "seed": 2027,
+    "estimated_sigma": 10.78988551190182,
+    "method": "Noisy",
+    "psnr": 28.406299906583982,
+    "ssim": 0.6425083340283061
+  },
+  {
+    "image": "coffee",
+    "sigma": 10,
+    "seed": 2027,
+    "estimated_sigma": 10.78988551190182,
+    "method": "Bilateral Auto",
+    "psnr": 33.88034126258267,
+    "ssim": 0.8923300045566572
+  },
+  {
+    "image": "coffee",
+    "sigma": 10,
+    "seed": 2027,
+    "estimated_sigma": 10.78988551190182,
+    "method": "FFDNet Auto",
+    "psnr": 35.771180817188664,
+    "ssim": 0.9280185979619731
+  },
+  {
+    "image": "coffee",
+    "sigma": 10,
+    "seed": 2027,
+    "estimated_sigma": 10.78988551190182,
+    "method": "FFDNet Known",
+    "psnr": 35.94497522291286,
+    "ssim": 0.9311660765543109
+  },
+  {
+    "image": "coffee",
+    "sigma": 10,
+    "seed": 2028,
+    "estimated_sigma": 10.78988551190182,
+    "method": "Noisy",
+    "psnr": 28.39425962190729,
+    "ssim": 0.6420341972931475
+  },
+  {
+    "image": "coffee",
+    "sigma": 10,
+    "seed": 2028,
+    "estimated_sigma": 10.78988551190182,
+    "method": "Bilateral Auto",
+    "psnr": 33.87067364481599,
+    "ssim": 0.8924397299468928
+  },
+  {
+    "image": "coffee",
+    "sigma": 10,
+    "seed": 2028,
+    "estimated_sigma": 10.78988551190182,
+    "method": "FFDNet Auto",
+    "psnr": 35.76342351761376,
+    "ssim": 0.9281002694735063
+  },
+  {
+    "image": "coffee",
+    "sigma": 10,
+    "seed": 2028,
+    "estimated_sigma": 10.78988551190182,
+    "method": "FFDNet Known",
+    "psnr": 35.93088601712499,
+    "ssim": 0.9311044599611652
+  },
+  {
+    "image": "coffee",
+    "sigma": 25,
+    "seed": 2026,
+    "estimated_sigma": 23.391812865497077,
+    "method": "Noisy",
+    "psnr": 20.779289479753892,
+    "ssim": 0.3122516617897679
+  },
+  {
+    "image": "coffee",
+    "sigma": 25,
+    "seed": 2026,
+    "estimated_sigma": 23.391812865497077,
+    "method": "Bilateral Auto",
+    "psnr": 28.55765960873047,
+    "ssim": 0.7156122744210229
+  },
+  {
+    "image": "coffee",
+    "sigma": 25,
+    "seed": 2026,
+    "estimated_sigma": 23.391812865497077,
+    "method": "FFDNet Auto",
+    "psnr": 31.068640462321273,
+    "ssim": 0.8418271204808239
+  },
+  {
+    "image": "coffee",
+    "sigma": 25,
+    "seed": 2026,
+    "estimated_sigma": 23.391812865497077,
+    "method": "FFDNet Known",
+    "psnr": 30.981645547696274,
+    "ssim": 0.8369079768412512
+  },
+  {
+    "image": "coffee",
+    "sigma": 25,
+    "seed": 2027,
+    "estimated_sigma": 23.391812865497077,
+    "method": "Noisy",
+    "psnr": 20.786975034579722,
+    "ssim": 0.31270971567018085
+  },
+  {
+    "image": "coffee",
+    "sigma": 25,
+    "seed": 2027,
+    "estimated_sigma": 23.391812865497077,
+    "method": "Bilateral Auto",
+    "psnr": 28.5752073483486,
+    "ssim": 0.7159674038020029
+  },
+  {
+    "image": "coffee",
+    "sigma": 25,
+    "seed": 2027,
+    "estimated_sigma": 23.391812865497077,
+    "method": "FFDNet Auto",
+    "psnr": 31.115213817358192,
+    "ssim": 0.8431280602485965
+  },
+  {
+    "image": "coffee",
+    "sigma": 25,
+    "seed": 2027,
+    "estimated_sigma": 23.391812865497077,
+    "method": "FFDNet Known",
+    "psnr": 31.02558790095717,
+    "ssim": 0.8382467859360698
+  },
+  {
+    "image": "coffee",
+    "sigma": 25,
+    "seed": 2028,
+    "estimated_sigma": 23.391812865497077,
+    "method": "Noisy",
+    "psnr": 20.779007541363065,
+    "ssim": 0.31289626465989806
+  },
+  {
+    "image": "coffee",
+    "sigma": 25,
+    "seed": 2028,
+    "estimated_sigma": 23.391812865497077,
+    "method": "Bilateral Auto",
+    "psnr": 28.573386276907634,
+    "ssim": 0.7161059899638258
+  },
+  {
+    "image": "coffee",
+    "sigma": 25,
+    "seed": 2028,
+    "estimated_sigma": 23.391812865497077,
+    "method": "FFDNet Auto",
+    "psnr": 31.085100573182118,
+    "ssim": 0.8431109104693674
+  },
+  {
+    "image": "coffee",
+    "sigma": 25,
+    "seed": 2028,
+    "estimated_sigma": 23.391812865497077,
+    "method": "FFDNet Known",
+    "psnr": 31.00147008621399,
+    "ssim": 0.838302116162258
+  },
+  {
+    "image": "coffee",
+    "sigma": 40,
+    "seed": 2026,
+    "estimated_sigma": 34.75825714521044,
+    "method": "Noisy",
+    "psnr": 17.03790254567703,
+    "ssim": 0.1895531237426602
+  },
+  {
+    "image": "coffee",
+    "sigma": 40,
+    "seed": 2026,
+    "estimated_sigma": 34.75825714521044,
+    "method": "Bilateral Auto",
+    "psnr": 25.522719839871577,
+    "ssim": 0.5634751902230725
+  },
+  {
+    "image": "coffee",
+    "sigma": 40,
+    "seed": 2026,
+    "estimated_sigma": 34.75825714521044,
+    "method": "FFDNet Auto",
+    "psnr": 28.041685657266004,
+    "ssim": 0.7685773467795899
+  },
+  {
+    "image": "coffee",
+    "sigma": 40,
+    "seed": 2026,
+    "estimated_sigma": 34.75825714521044,
+    "method": "FFDNet Known",
+    "psnr": 27.89185185548913,
+    "ssim": 0.7553743209589509
+  },
+  {
+    "image": "coffee",
+    "sigma": 40,
+    "seed": 2027,
+    "estimated_sigma": 34.75825714521044,
+    "method": "Noisy",
+    "psnr": 17.04731471297174,
+    "ssim": 0.1898445350169492
+  },
+  {
+    "image": "coffee",
+    "sigma": 40,
+    "seed": 2027,
+    "estimated_sigma": 34.75825714521044,
+    "method": "Bilateral Auto",
+    "psnr": 25.533691982301157,
+    "ssim": 0.5634693395139692
+  },
+  {
+    "image": "coffee",
+    "sigma": 40,
+    "seed": 2027,
+    "estimated_sigma": 34.75825714521044,
+    "method": "FFDNet Auto",
+    "psnr": 28.090797201655533,
+    "ssim": 0.7705908373577137
+  },
+  {
+    "image": "coffee",
+    "sigma": 40,
+    "seed": 2027,
+    "estimated_sigma": 34.75825714521044,
+    "method": "FFDNet Known",
+    "psnr": 27.9083061094056,
+    "ssim": 0.7555409043444893
+  },
+  {
+    "image": "coffee",
+    "sigma": 40,
+    "seed": 2028,
+    "estimated_sigma": 34.922988221728026,
+    "method": "Noisy",
+    "psnr": 17.041880475119292,
+    "ssim": 0.19036441812781138
+  },
+  {
+    "image": "coffee",
+    "sigma": 40,
+    "seed": 2028,
+    "estimated_sigma": 34.922988221728026,
+    "method": "Bilateral Auto",
+    "psnr": 25.539077922651003,
+    "ssim": 0.563819254519929
+  },
+  {
+    "image": "coffee",
+    "sigma": 40,
+    "seed": 2028,
+    "estimated_sigma": 34.922988221728026,
+    "method": "FFDNet Auto",
+    "psnr": 28.072096528667267,
+    "ssim": 0.7705186568479756
+  },
+  {
+    "image": "coffee",
+    "sigma": 40,
+    "seed": 2028,
+    "estimated_sigma": 34.922988221728026,
+    "method": "FFDNet Known",
+    "psnr": 27.92499287229412,
+    "ssim": 0.7569986789974826
+  },
+  {
+    "image": "chelsea",
+    "sigma": 10,
+    "seed": 2026,
+    "estimated_sigma": 10.378057820607859,
+    "method": "Noisy",
+    "psnr": 28.142884237862262,
+    "ssim": 0.6496808027623532
+  },
+  {
+    "image": "chelsea",
+    "sigma": 10,
+    "seed": 2026,
+    "estimated_sigma": 10.378057820607859,
+    "method": "Bilateral Auto",
+    "psnr": 34.39334503829906,
+    "ssim": 0.8999877561562343
+  },
+  {
+    "image": "chelsea",
+    "sigma": 10,
+    "seed": 2026,
+    "estimated_sigma": 10.378057820607859,
+    "method": "FFDNet Auto",
+    "psnr": 37.4257751799242,
+    "ssim": 0.9534470544624777
+  },
+  {
+    "image": "chelsea",
+    "sigma": 10,
+    "seed": 2026,
+    "estimated_sigma": 10.378057820607859,
+    "method": "FFDNet Known",
+    "psnr": 37.44859201206678,
+    "ssim": 0.9540538732895537
+  },
+  {
+    "image": "chelsea",
+    "sigma": 10,
+    "seed": 2027,
+    "estimated_sigma": 10.378057820607859,
+    "method": "Noisy",
+    "psnr": 28.13873396397661,
+    "ssim": 0.6489728418901124
+  },
+  {
+    "image": "chelsea",
+    "sigma": 10,
+    "seed": 2027,
+    "estimated_sigma": 10.378057820607859,
+    "method": "Bilateral Auto",
+    "psnr": 34.385167454215086,
+    "ssim": 0.8993921440841243
+  },
+  {
+    "image": "chelsea",
+    "sigma": 10,
+    "seed": 2027,
+    "estimated_sigma": 10.378057820607859,
+    "method": "FFDNet Auto",
+    "psnr": 37.40311288653381,
+    "ssim": 0.9531060943591457
+  },
+  {
+    "image": "chelsea",
+    "sigma": 10,
+    "seed": 2027,
+    "estimated_sigma": 10.378057820607859,
+    "method": "FFDNet Known",
+    "psnr": 37.43271934863553,
+    "ssim": 0.953841713179283
+  },
+  {
+    "image": "chelsea",
+    "sigma": 10,
+    "seed": 2028,
+    "estimated_sigma": 10.419240589737255,
+    "method": "Noisy",
+    "psnr": 28.130325579372535,
+    "ssim": 0.6486900440060733
+  },
+  {
+    "image": "chelsea",
+    "sigma": 10,
+    "seed": 2028,
+    "estimated_sigma": 10.419240589737255,
+    "method": "Bilateral Auto",
+    "psnr": 34.38650138036402,
+    "ssim": 0.8991093440852783
+  },
+  {
+    "image": "chelsea",
+    "sigma": 10,
+    "seed": 2028,
+    "estimated_sigma": 10.419240589737255,
+    "method": "FFDNet Auto",
+    "psnr": 37.3689225998041,
+    "ssim": 0.952283551693343
+  },
+  {
+    "image": "chelsea",
+    "sigma": 10,
+    "seed": 2028,
+    "estimated_sigma": 10.419240589737255,
+    "method": "FFDNet Known",
+    "psnr": 37.402208994662885,
+    "ssim": 0.9531686560794803
+  },
+  {
+    "image": "chelsea",
+    "sigma": 25,
+    "seed": 2026,
+    "estimated_sigma": 25.03912363067293,
+    "method": "Noisy",
+    "psnr": 20.24181699775399,
+    "ssim": 0.27951475979118756
+  },
+  {
+    "image": "chelsea",
+    "sigma": 25,
+    "seed": 2026,
+    "estimated_sigma": 25.03912363067293,
+    "method": "Bilateral Auto",
+    "psnr": 29.464641099192193,
+    "ssim": 0.7311892234828585
+  },
+  {
+    "image": "chelsea",
+    "sigma": 25,
+    "seed": 2026,
+    "estimated_sigma": 25.03912363067293,
+    "method": "FFDNet Auto",
+    "psnr": 32.91668493832169,
+    "ssim": 0.8838260757487189
+  },
+  {
+    "image": "chelsea",
+    "sigma": 25,
+    "seed": 2026,
+    "estimated_sigma": 25.03912363067293,
+    "method": "FFDNet Known",
+    "psnr": 32.91853306035897,
+    "ssim": 0.883946629498304
+  },
+  {
+    "image": "chelsea",
+    "sigma": 25,
+    "seed": 2027,
+    "estimated_sigma": 24.956758092414137,
+    "method": "Noisy",
+    "psnr": 20.238353289453123,
+    "ssim": 0.27907579723202236
+  },
+  {
+    "image": "chelsea",
+    "sigma": 25,
+    "seed": 2027,
+    "estimated_sigma": 24.956758092414137,
+    "method": "Bilateral Auto",
+    "psnr": 29.42110354518833,
+    "ssim": 0.727626998884677
+  },
+  {
+    "image": "chelsea",
+    "sigma": 25,
+    "seed": 2027,
+    "estimated_sigma": 24.956758092414137,
+    "method": "FFDNet Auto",
+    "psnr": 32.84820564663106,
+    "ssim": 0.8818974560615507
+  },
+  {
+    "image": "chelsea",
+    "sigma": 25,
+    "seed": 2027,
+    "estimated_sigma": 24.956758092414137,
+    "method": "FFDNet Known",
+    "psnr": 32.844148559459896,
+    "ssim": 0.8816648526989278
+  },
+  {
+    "image": "chelsea",
+    "sigma": 25,
+    "seed": 2028,
+    "estimated_sigma": 25.12148916893172,
+    "method": "Noisy",
+    "psnr": 20.230328541492653,
+    "ssim": 0.27872431309925966
+  },
+  {
+    "image": "chelsea",
+    "sigma": 25,
+    "seed": 2028,
+    "estimated_sigma": 25.12148916893172,
+    "method": "Bilateral Auto",
+    "psnr": 29.443958046565157,
+    "ssim": 0.7286507549547614
+  },
+  {
+    "image": "chelsea",
+    "sigma": 25,
+    "seed": 2028,
+    "estimated_sigma": 25.12148916893172,
+    "method": "FFDNet Auto",
+    "psnr": 32.90054628732717,
+    "ssim": 0.8821756791669563
+  },
+  {
+    "image": "chelsea",
+    "sigma": 25,
+    "seed": 2028,
+    "estimated_sigma": 25.12148916893172,
+    "method": "FFDNet Known",
+    "psnr": 32.9090205868933,
+    "ssim": 0.8827358434807913
+  },
+  {
+    "image": "chelsea",
+    "sigma": 40,
+    "seed": 2026,
+    "estimated_sigma": 39.20599621118524,
+    "method": "Noisy",
+    "psnr": 16.30060804964706,
+    "ssim": 0.1481284395982152
+  },
+  {
+    "image": "chelsea",
+    "sigma": 40,
+    "seed": 2026,
+    "estimated_sigma": 39.20599621118524,
+    "method": "Bilateral Auto",
+    "psnr": 26.777229753279762,
+    "ssim": 0.583539307302528
+  },
+  {
+    "image": "chelsea",
+    "sigma": 40,
+    "seed": 2026,
+    "estimated_sigma": 39.20599621118524,
+    "method": "FFDNet Auto",
+    "psnr": 30.65699217157269,
+    "ssim": 0.8257730826805121
+  },
+  {
+    "image": "chelsea",
+    "sigma": 40,
+    "seed": 2026,
+    "estimated_sigma": 39.20599621118524,
+    "method": "FFDNet Known",
+    "psnr": 30.606321046333065,
+    "ssim": 0.8218526919688941
+  },
+  {
+    "image": "chelsea",
+    "sigma": 40,
+    "seed": 2027,
+    "estimated_sigma": 39.12363067292645,
+    "method": "Noisy",
+    "psnr": 16.299748048446993,
+    "ssim": 0.14756747360211867
+  },
+  {
+    "image": "chelsea",
+    "sigma": 40,
+    "seed": 2027,
+    "estimated_sigma": 39.12363067292645,
+    "method": "Bilateral Auto",
+    "psnr": 26.763934321930787,
+    "ssim": 0.5812593799742971
+  },
+  {
+    "image": "chelsea",
+    "sigma": 40,
+    "seed": 2027,
+    "estimated_sigma": 39.12363067292645,
+    "method": "FFDNet Auto",
+    "psnr": 30.57755020864429,
+    "ssim": 0.8225356038714673
+  },
+  {
+    "image": "chelsea",
+    "sigma": 40,
+    "seed": 2027,
+    "estimated_sigma": 39.12363067292645,
+    "method": "FFDNet Known",
+    "psnr": 30.510139687991256,
+    "ssim": 0.8177858128729638
+  },
+  {
+    "image": "chelsea",
+    "sigma": 40,
+    "seed": 2028,
+    "estimated_sigma": 39.37072728770283,
+    "method": "Noisy",
+    "psnr": 16.29259765676038,
+    "ssim": 0.14753367049916052
+  },
+  {
+    "image": "chelsea",
+    "sigma": 40,
+    "seed": 2028,
+    "estimated_sigma": 39.37072728770283,
+    "method": "Bilateral Auto",
+    "psnr": 26.846783774677938,
+    "ssim": 0.5867647616238413
+  },
+  {
+    "image": "chelsea",
+    "sigma": 40,
+    "seed": 2028,
+    "estimated_sigma": 39.37072728770283,
+    "method": "FFDNet Auto",
+    "psnr": 30.676354189396285,
+    "ssim": 0.8251107522727015
+  },
+  {
+    "image": "chelsea",
+    "sigma": 40,
+    "seed": 2028,
+    "estimated_sigma": 39.37072728770283,
+    "method": "FFDNet Known",
+    "psnr": 30.629698748046856,
+    "ssim": 0.8216219764760568
+  }
+]

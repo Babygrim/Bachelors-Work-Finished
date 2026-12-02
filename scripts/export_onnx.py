@@ -2,8 +2,8 @@
 
 Skips precisions that already exist. Skips non-upscaling checkpoints
 (GFPGAN / deblur / refocus / etc.) which use different architectures.
-FBCNN artifact-removal checkpoints (`fbcnn*.pth`, normally in weights/restore)
-are exported with their own architecture.
+FBCNN artifact-removal (`fbcnn*.pth`) and FFDNet denoising (`ffdnet*.pth`)
+checkpoints, normally in weights/restore, are exported with their own architectures.
 
 Usage:
     py scripts/export_onnx.py
@@ -16,6 +16,7 @@ import sys
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT_DIR)
 
+from core.models.denoiser import export_ffdnet  # noqa: E402
 from core.models.onnx_realesrganer import _export_both  # noqa: E402
 from core.models.restorer import export_fbcnn  # noqa: E402
 
@@ -86,6 +87,15 @@ def main() -> int:
             print(f"--> exporting {fname}  (FBCNN artifact removal)")
             try:
                 export_fbcnn(pth_path)
+                converted += 1
+            except Exception as e:  # pragma: no cover
+                print(f"    FAILED: {e}")
+            continue
+
+        if lower.startswith('ffdnet'):
+            print(f"--> exporting {fname}  (FFDNet denoising)")
+            try:
+                export_ffdnet(pth_path)
                 converted += 1
             except Exception as e:  # pragma: no cover
                 print(f"    FAILED: {e}")

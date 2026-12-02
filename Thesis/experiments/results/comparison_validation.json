@@ -1,0 +1,153 @@
+{
+  "absolute_metric_tolerance": 0.0001,
+  "checks": [
+    {
+      "series": "noise",
+      "image": "astronaut",
+      "sigma": 25,
+      "seed": 2026,
+      "method": "Noisy",
+      "expected": {
+        "psnr": 20.864036650214082,
+        "ssim": 0.3349884607218406
+      },
+      "replayed": {
+        "psnr": 20.864036650214082,
+        "ssim": 0.3349884607218406
+      }
+    },
+    {
+      "series": "noise",
+      "image": "astronaut",
+      "sigma": 25,
+      "seed": 2026,
+      "method": "Bilateral Auto",
+      "expected": {
+        "psnr": 28.32391615279539,
+        "ssim": 0.6819513260095525
+      },
+      "replayed": {
+        "psnr": 28.32391615279539,
+        "ssim": 0.6819513260095525
+      }
+    },
+    {
+      "series": "noise",
+      "image": "astronaut",
+      "sigma": 25,
+      "seed": 2026,
+      "method": "FFDNet Auto",
+      "expected": {
+        "psnr": 31.149555884522776,
+        "ssim": 0.7987376613051435
+      },
+      "replayed": {
+        "psnr": 31.149555884522776,
+        "ssim": 0.7987376613051435
+      }
+    },
+    {
+      "series": "jpeg",
+      "image": "coffee",
+      "qf": 10,
+      "method": "JPEG",
+      "expected": {
+        "psnr": 26.030013383982546,
+        "ssim": 0.6934320207582353
+      },
+      "replayed": {
+        "psnr": 26.030013383982546,
+        "ssim": 0.6934320207582353
+      }
+    },
+    {
+      "series": "jpeg",
+      "image": "coffee",
+      "qf": 10,
+      "method": "FBCNN Auto",
+      "expected": {
+        "psnr": 28.788517371544668,
+        "ssim": 0.8089301273216192
+      },
+      "replayed": {
+        "psnr": 28.788517371544668,
+        "ssim": 0.8089301273216192
+      }
+    },
+    {
+      "series": "sr_quality",
+      "image": "chelsea",
+      "method": "Bicubic",
+      "expected": {
+        "psnr": 34.17430015664018,
+        "ssim": 0.9141008946451034
+      },
+      "replayed": {
+        "psnr": 34.17430015664018,
+        "ssim": 0.9141008946451034
+      }
+    },
+    {
+      "series": "sr_quality",
+      "image": "chelsea",
+      "method": "Compact FP16",
+      "expected": {
+        "psnr": 33.55908165300995,
+        "ssim": 0.906913572290302
+      },
+      "replayed": {
+        "psnr": 33.55908165300995,
+        "ssim": 0.906913572290302
+      }
+    },
+    {
+      "series": "sr_quality",
+      "image": "chelsea",
+      "method": "RRDB FP16",
+      "expected": {
+        "psnr": 29.354797472176784,
+        "ssim": 0.8068459747605304
+      },
+      "replayed": {
+        "psnr": 29.354797472176784,
+        "ssim": 0.8068459747605304
+      }
+    },
+    {
+      "series": "temporal",
+      "scenario": "scene_cut",
+      "seed": 2026,
+      "method": "Noisy",
+      "expected": {
+        "psnr": 20.807355560066277
+      },
+      "replayed": {
+        "psnr": 20.807355560066277
+      }
+    },
+    {
+      "series": "temporal",
+      "scenario": "scene_cut",
+      "seed": 2026,
+      "method": "light",
+      "expected": {
+        "psnr": 23.43461536649911
+      },
+      "replayed": {
+        "psnr": 23.43461536649911
+      }
+    },
+    {
+      "series": "temporal",
+      "scenario": "scene_cut",
+      "seed": 2026,
+      "method": "strong",
+      "expected": {
+        "psnr": 21.185797516545865
+      },
+      "replayed": {
+        "psnr": 21.185797516545865
+      }
+    }
+  ]
+}

@@ -2,12 +2,12 @@
 
 from core.processing.effects.filters import (
     invert_colors as invert_image_colors,
-    denoise_image,
+    bilateral_denoise,
     deblur_image,
 )
 
 __all__ = [
     'invert_image_colors',
-    'denoise_image',
+    'bilateral_denoise',
     'deblur_image',
 ]

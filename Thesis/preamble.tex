@@ -1,0 +1,109 @@
+\documentclass[14pt,a4paper]{extreport}
+\makeatletter
+\renewcommand\normalsize{\@setfontsize\normalsize{14pt}{16.8pt}}
+\makeatother
+\usepackage[a4paper,left=25mm,right=15mm,top=20mm,bottom=20mm,headheight=18pt,headsep=6mm]{geometry}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{ukrainian}
+\setotherlanguage{english}
+\setmainfont{Times New Roman}
+\newfontfamily\englishfont[Ligatures=TeX]{Times New Roman}
+\setmonofont[Scale=0.85]{Consolas}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\usepackage{graphicx,caption,amsmath,amssymb,array,longtable,tabularx}
+\usepackage{unicode-math}
+\setmathfont{TeX Gyre Termes Math}
+\usepackage{enumitem,float,xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{forest}
+\usepackage{titlesec,tocloft,fancyhdr,etoolbox,lastpage,totcount}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{
+ pdftitle={Дослідження методів та розробка програмного забезпечення для підвищення роздільної здатності відео в реальному часі},
+ pdfsubject={Магістерська кваліфікаційна робота}
+}
+\fancypagestyle{thesis}{\fancyhf{}\fancyhead[R]{\normalfont\normalsize\thepage}\renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}}
+\addto\captionsukrainian{%
+ \renewcommand{\contentsname}{ЗМІСТ}%
+ \renewcommand{\figurename}{Рис.}%
+ \renewcommand{\tablename}{Таблиця}}
+\captionsetup[figure]{labelsep=period,justification=centering,font=normalsize}
+\DeclareCaptionFormat{thesistable}{\itshape\raggedleft#1\par\centering#3\par}
+\captionsetup[table]{format=thesistable,labelsep=none,font=normalsize,singlelinecheck=false}
+\setlength{\arrayrulewidth}{0.5pt}
+\renewcommand{\arraystretch}{1.12}
+\counterwithin{figure}{chapter}
+\counterwithin{table}{chapter}
+\counterwithin{equation}{chapter}
+\newtotcounter{totalfigures}
+\newtotcounter{totaltables}
+\newtotcounter{totalreferences}
+\AtBeginEnvironment{figure}{\stepcounter{totalfigures}}
+\AtBeginEnvironment{table}{\stepcounter{totaltables}\singlespacing}
+\AtBeginEnvironment{longtable}{\stepcounter{totaltables}\singlespacing}
+\pretocmd{\bibitem}{\stepcounter{totalreferences}}{}{}
+\newcommand{\thesisstats}{\pageref*{LastPage}~с., \total{totalfigures}~рис.,
+ \total{totaltables}~табл., \total{totalreferences}~джерел, 3~додатки}
+\newcommand{\unnumberedpart}[1]{%
+ \clearpage\phantomsection\addcontentsline{toc}{chapter}{#1}
+ {\centering\bfseries #1\par}\vspace{\baselineskip}}
+\newcommand{\rozdil}[2]{%
+ \clearpage\refstepcounter{chapter}\phantomsection
+ \addcontentsline{toc}{chapter}{\protect\numberline{\thechapter}#1}
+ {\centering\bfseries РОЗДІЛ~\thechapter\par}
+ \vspace{0.5\baselineskip}
+ {\centering\bfseries\MakeUppercase{#2}\par}\vspace{\baselineskip}}
+\titleformat{\chapter}[block]{\centering\bfseries}{РОЗДІЛ~\thechapter}{0.5em}{}
+\titleformat{\section}[block]{\normalfont\bfseries}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{\parindent}{1\baselineskip}{0.5\baselineskip}
+\titleformat{\subsection}[block]{\normalfont\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{\parindent}{0.75\baselineskip}{0.4\baselineskip}
+\newcommand{\visnovkyrozdilu}[1]{%
+ \section*{Висновки до розділу~#1}
+ \phantomsection\addcontentsline{toc}{section}{Висновки до розділу~#1}}
+\renewcommand{\cftchapfont}{\bfseries}
+\setlength{\cftbeforechapskip}{5pt}
+\setlength{\cftchapnumwidth}{1.0cm}
+\setlength{\cftsecindent}{1.0cm}
+\setlength{\cftsecnumwidth}{1.2cm}
+\renewcommand{\cfttoctitlefont}{\hfill\bfseries}
+\renewcommand{\cftaftertoctitle}{\hfill\null}
+\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftaftertoctitleskip}{\baselineskip}
+\setcounter{tocdepth}{1}
+\renewcommand{\bibsection}{\unnumberedpart{СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ}}
+\setlength{\bibsep}{0.4\baselineskip}
+\AtBeginEnvironment{thebibliography}{\interlinepenalty=10000}
+\renewcommand{\bibfont}{\normalfont\small}
+\newcommand{\codescreenshot}[1]{%
+ \par\vspace{2mm}\noindent
+ \includegraphics[width=\linewidth]{images/code/#1.png}\par\vspace{2mm}}
+\newcommand{\appendixpart}[2]{%
+ \clearpage\renewcommand{\thechapter}{#1}\setcounter{figure}{0}\setcounter{table}{0}
+ \phantomsection\addcontentsline{toc}{chapter}{Додаток #1. #2}
+ {\centering Додаток #1\par\bfseries#2\par}\vspace{\baselineskip}}
+\newcommand{\experimentfigure}[4][htbp]{%
+ \begin{figure}[#1]\centering
+ \includegraphics[width=\linewidth]{images/experiments/#2}
+ \caption{#3}\label{#4}\end{figure}}
+\newcommand{\comparisonpanel}[3][7.5cm]{%
+ \includegraphics[width=#1]{images/experiments/#2}\par
+ \vspace{1mm}{\small\singlespacing #3\par}\vspace{2mm}}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.65}
+\setlist{itemsep=0pt,parsep=0pt,topsep=0.4\baselineskip}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom

@@ -40,6 +40,10 @@ class MediaIOManager:
         """Start video upscaling process."""
         return media_exporter.start_video_upscale_process(self)
 
+    def start_video_restore(self):
+        """Run the Restore-tab steps over the current video into history, without upscaling."""
+        return media_exporter.start_video_restore_process(self)
+
     def cut_video_clip(self):
         """Cut the current trim range out of the source video into history."""
         return media_exporter.start_video_clip_export(self)

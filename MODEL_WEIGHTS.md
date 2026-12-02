@@ -40,7 +40,7 @@ Keep the GFPGAN `.pth` checkpoint at the path expected by
 `core/models/gfpganer.py`. GFPGAN is not an ONNX upscaling model and must not
 be converted with `scripts\export_onnx.py`.
 
-## FBCNN artifact removal (video upscaling pre-pass)
+## FBCNN artifact removal (Restore tab)
 
 Official source (Apache-2.0):
 
@@ -48,8 +48,19 @@ Official source (Apache-2.0):
 
 Place it at `weights/restore/fbcnn_color.pth` and run `scripts\export_onnx.py`,
 which writes `fbcnn_color_fp32.onnx` and `fbcnn_color_fp16.onnx` next to it
-(FP16 is used when present). The "Artifact removal" option in the video upscale
-panel stays disabled until one of these ONNX files exists.
+(FP16 is used when present). The "Artifact removal" option on the Restore tab
+(photos and videos) stays disabled until one of these ONNX files exists.
+
+## FFDNet denoising (Restore tab, photos)
+
+Official source (MIT):
+
+- <https://github.com/cszn/KAIR/releases> — `ffdnet_color.pth` from `v1.0`
+
+Place it at `weights/restore/ffdnet_color.pth` and run `scripts\export_onnx.py`,
+which writes `ffdnet_color_fp32.onnx` and `ffdnet_color_fp16.onnx` next to it
+(FP16 is used when present). Without these files photo denoising falls back to
+a bilateral filter, and the Restore tab says so under the Denoising option.
 
 ## Real-time video models
 
@@ -90,6 +101,7 @@ weights\
   2x\
   4x\
   realtime\
+  restore\
 ```
 
 Do not commit large checkpoints to Git. The `weights/` directory is intended

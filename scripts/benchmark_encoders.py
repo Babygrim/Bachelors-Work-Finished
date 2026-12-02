@@ -100,8 +100,8 @@ def main():
     print(f"{len(frames)} frames at {size[0]}x{size[1]}; FFmpeg: {ffmpeg}")
     with tempfile.TemporaryDirectory() as folder:
         for name, codec_args in (*HARDWARE_ENCODERS, ("libx264", _X264_ARGS)):
-            if name != "libx264" and not _encoder_works(ffmpeg, codec_args):
-                print(f"{name:10} not available on this machine")
+            if name != "libx264" and not _encoder_works(ffmpeg, codec_args, size):
+                print(f"{name:10} not available on this machine at {size[0]}x{size[1]}")
                 continue
             run(ffmpeg, name, codec_args, frames, args.fps, Path(folder))
 

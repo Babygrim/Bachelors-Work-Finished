@@ -1,0 +1,74 @@
+[
+  {
+    "image": "astronaut",
+    "method": "Bicubic",
+    "psnr": 30.633978511583607,
+    "ssim": 0.9373807166751793
+  },
+  {
+    "image": "astronaut",
+    "method": "Lanczos",
+    "psnr": 30.816968600699806,
+    "ssim": 0.9380042235428571
+  },
+  {
+    "image": "astronaut",
+    "method": "Compact FP16",
+    "psnr": 32.0519893606334,
+    "ssim": 0.9387507131648322
+  },
+  {
+    "image": "astronaut",
+    "method": "RRDB FP16",
+    "psnr": 27.11304639854314,
+    "ssim": 0.8654655551213993
+  },
+  {
+    "image": "coffee",
+    "method": "Bicubic",
+    "psnr": 29.459478240030915,
+    "ssim": 0.8799569228829921
+  },
+  {
+    "image": "coffee",
+    "method": "Lanczos",
+    "psnr": 29.647682539692006,
+    "ssim": 0.8846070794939046
+  },
+  {
+    "image": "coffee",
+    "method": "Compact FP16",
+    "psnr": 30.525719004234816,
+    "ssim": 0.8852825853514162
+  },
+  {
+    "image": "coffee",
+    "method": "RRDB FP16",
+    "psnr": 27.633195616773627,
+    "ssim": 0.795618177155469
+  },
+  {
+    "image": "chelsea",
+    "method": "Bicubic",
+    "psnr": 34.17430015664018,
+    "ssim": 0.9141008946451034
+  },
+  {
+    "image": "chelsea",
+    "method": "Lanczos",
+    "psnr": 34.26508385990519,
+    "ssim": 0.9167267491636798
+  },
+  {
+    "image": "chelsea",
+    "method": "Compact FP16",
+    "psnr": 33.55908165300995,
+    "ssim": 0.906913572290302
+  },
+  {
+    "image": "chelsea",
+    "method": "RRDB FP16",
+    "psnr": 29.354797472176784,
+    "ssim": 0.8068459747605304
+  }
+]

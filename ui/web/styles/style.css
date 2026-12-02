@@ -145,6 +145,9 @@ input[type=range] { width: 100%; height: 3px; accent-color: var(--lime); cursor:
 .inspector-tab:focus-visible { outline: 1px solid var(--lime); outline-offset: -3px; }
 .inspector-tab svg { flex: none; }
 .tab-dot { flex: none; width: 6px; height: 6px; margin-left: 1px; border-radius: 50%; background: var(--lime); }
+/* Four video tabs do not fit side by side in the 260px inspector: icon above the label. */
+.inspector-tabs[data-count="4"] .inspector-tab { flex-direction: column; gap: 4px; padding: 9px 2px 8px; font-size: 10.5px; }
+.inspector-tabs[data-count="4"] .tab-dot { position: absolute; top: 8px; left: calc(50% + 10px); margin: 0; }
 .control-group { margin-bottom: 19px; }
 .control-label { justify-content: space-between; margin-bottom: 9px; color: #d4dbd4; font-size: 12px; }
 .control-label output { color: #98a69c; font: 10px var(--mono); }
@@ -158,6 +161,7 @@ input[type=range] { width: 100%; height: 3px; accent-color: var(--lime); cursor:
 .switch span::before { position: absolute; width: 11px; height: 11px; top: 3px; left: 3px; border-radius: 50%; background: #a2ada4; transition: .16s; content: ''; }
 .switch input:checked + span { border-color: #a3ca5f; background: #657d3f; }
 .switch input:checked + span::before { left: 18px; background: #f1ffdb; }
+.switch input:disabled + span { opacity: .42; cursor: not-allowed; }
 .control-divider { height: 1px; margin: 18px 0; background: var(--line); }
 .full-button { width: 100%; justify-content: space-between; }
 .section-label { margin: 0 0 9px; letter-spacing: .08em; }

@@ -1,0 +1,146 @@
+[
+  {
+    "image": "astronaut",
+    "qf": 10,
+    "strength": 0.900390625,
+    "method": "JPEG",
+    "psnr": 26.841893433197882,
+    "ssim": 0.808654204479396
+  },
+  {
+    "image": "astronaut",
+    "qf": 10,
+    "strength": 0.900390625,
+    "method": "FBCNN Auto",
+    "psnr": 30.00333963905415,
+    "ssim": 0.8941639841008415
+  },
+  {
+    "image": "astronaut",
+    "qf": 30,
+    "strength": 0.70068359375,
+    "method": "JPEG",
+    "psnr": 30.5392255153753,
+    "ssim": 0.8924947405972469
+  },
+  {
+    "image": "astronaut",
+    "qf": 30,
+    "strength": 0.70068359375,
+    "method": "FBCNN Auto",
+    "psnr": 33.472740541158984,
+    "ssim": 0.9370933014930728
+  },
+  {
+    "image": "astronaut",
+    "qf": 50,
+    "strength": 0.5,
+    "method": "JPEG",
+    "psnr": 32.06272820144738,
+    "ssim": 0.9153037835359229
+  },
+  {
+    "image": "astronaut",
+    "qf": 50,
+    "strength": 0.5,
+    "method": "FBCNN Auto",
+    "psnr": 34.9377729538752,
+    "ssim": 0.9480375733570338
+  },
+  {
+    "image": "coffee",
+    "qf": 10,
+    "strength": 0.900390625,
+    "method": "JPEG",
+    "psnr": 26.030013383982546,
+    "ssim": 0.6934320207582353
+  },
+  {
+    "image": "coffee",
+    "qf": 10,
+    "strength": 0.900390625,
+    "method": "FBCNN Auto",
+    "psnr": 28.788517371544668,
+    "ssim": 0.8089301273216192
+  },
+  {
+    "image": "coffee",
+    "qf": 30,
+    "strength": 0.7001953125,
+    "method": "JPEG",
+    "psnr": 29.148094824165472,
+    "ssim": 0.8276101581689735
+  },
+  {
+    "image": "coffee",
+    "qf": 30,
+    "strength": 0.7001953125,
+    "method": "FBCNN Auto",
+    "psnr": 31.630475027513288,
+    "ssim": 0.8889282625782507
+  },
+  {
+    "image": "coffee",
+    "qf": 50,
+    "strength": 0.5,
+    "method": "JPEG",
+    "psnr": 30.50306287443285,
+    "ssim": 0.8660177291072313
+  },
+  {
+    "image": "coffee",
+    "qf": 50,
+    "strength": 0.5,
+    "method": "FBCNN Auto",
+    "psnr": 32.90860994910427,
+    "ssim": 0.913023927959332
+  },
+  {
+    "image": "chelsea",
+    "qf": 10,
+    "strength": 0.900390625,
+    "method": "JPEG",
+    "psnr": 28.467306441064522,
+    "ssim": 0.7611848044637884
+  },
+  {
+    "image": "chelsea",
+    "qf": 10,
+    "strength": 0.900390625,
+    "method": "FBCNN Auto",
+    "psnr": 30.31778211242245,
+    "ssim": 0.8228195186588115
+  },
+  {
+    "image": "chelsea",
+    "qf": 30,
+    "strength": 0.7001953125,
+    "method": "JPEG",
+    "psnr": 32.31383177517295,
+    "ssim": 0.8792896064063601
+  },
+  {
+    "image": "chelsea",
+    "qf": 30,
+    "strength": 0.7001953125,
+    "method": "FBCNN Auto",
+    "psnr": 34.07601486255529,
+    "ssim": 0.9111973289140076
+  },
+  {
+    "image": "chelsea",
+    "qf": 50,
+    "strength": 0.5,
+    "method": "JPEG",
+    "psnr": 33.89981317565038,
+    "ssim": 0.9112810343867066
+  },
+  {
+    "image": "chelsea",
+    "qf": 50,
+    "strength": 0.5,
+    "method": "FBCNN Auto",
+    "psnr": 35.608229076740564,
+    "ssim": 0.9349477959334802
+  }
+]

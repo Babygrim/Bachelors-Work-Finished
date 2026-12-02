@@ -1,0 +1,362 @@
+[
+  {
+    "scenario": "static",
+    "seed": 2026,
+    "method": "Noisy",
+    "frames": 30,
+    "psnr": 20.757510388346244,
+    "ssim": 0.34181668838709195,
+    "residual_delta": 25.697523314377356,
+    "cut_frame_psnr": 20.754082592082923
+  },
+  {
+    "scenario": "static",
+    "seed": 2026,
+    "method": "FFDNet Known",
+    "frames": 30,
+    "psnr": 31.0754461575191,
+    "ssim": 0.8424881451495106,
+    "residual_delta": 3.6347225945571373,
+    "cut_frame_psnr": 31.072821910941364
+  },
+  {
+    "scenario": "static",
+    "seed": 2026,
+    "method": "light",
+    "frames": 30,
+    "psnr": 26.20246906532488,
+    "ssim": 0.5709536716445331,
+    "residual_delta": 8.144187253097009,
+    "cut_frame_psnr": 26.42285023866964
+  },
+  {
+    "scenario": "static",
+    "seed": 2026,
+    "method": "strong",
+    "frames": 30,
+    "psnr": 28.45345068175623,
+    "ssim": 0.6746203643629302,
+    "residual_delta": 5.252547264099121,
+    "cut_frame_psnr": 28.728563645717337
+  },
+  {
+    "scenario": "static",
+    "seed": 2027,
+    "method": "Noisy",
+    "frames": 30,
+    "psnr": 20.754257981718315,
+    "ssim": 0.34176646258180277,
+    "residual_delta": 25.721826816427296,
+    "cut_frame_psnr": 20.752395915378553
+  },
+  {
+    "scenario": "static",
+    "seed": 2027,
+    "method": "FFDNet Known",
+    "frames": 30,
+    "psnr": 31.073083690208744,
+    "ssim": 0.8423981005791402,
+    "residual_delta": 3.6329320381427634,
+    "cut_frame_psnr": 31.09326294649629
+  },
+  {
+    "scenario": "static",
+    "seed": 2027,
+    "method": "light",
+    "frames": 30,
+    "psnr": 26.21827288529337,
+    "ssim": 0.5716637979342848,
+    "residual_delta": 8.1153983740971,
+    "cut_frame_psnr": 26.39292192699701
+  },
+  {
+    "scenario": "static",
+    "seed": 2027,
+    "method": "strong",
+    "frames": 30,
+    "psnr": 28.442902149625947,
+    "ssim": 0.6740973148029792,
+    "residual_delta": 5.2535670379112505,
+    "cut_frame_psnr": 28.68202562692302
+  },
+  {
+    "scenario": "static",
+    "seed": 2028,
+    "method": "Noisy",
+    "frames": 30,
+    "psnr": 20.7536714693296,
+    "ssim": 0.34156960835362304,
+    "residual_delta": 25.69714493587099,
+    "cut_frame_psnr": 20.74239211895952
+  },
+  {
+    "scenario": "static",
+    "seed": 2028,
+    "method": "FFDNet Known",
+    "frames": 30,
+    "psnr": 31.065707768174036,
+    "ssim": 0.8419212141507411,
+    "residual_delta": 3.635963900335904,
+    "cut_frame_psnr": 31.076639071523626
+  },
+  {
+    "scenario": "static",
+    "seed": 2028,
+    "method": "light",
+    "frames": 30,
+    "psnr": 26.184079448680862,
+    "ssim": 0.5701748897248844,
+    "residual_delta": 8.104780821964658,
+    "cut_frame_psnr": 26.257478247659773
+  },
+  {
+    "scenario": "static",
+    "seed": 2028,
+    "method": "strong",
+    "frames": 30,
+    "psnr": 28.433550602332318,
+    "ssim": 0.6738738659426459,
+    "residual_delta": 5.228811971072493,
+    "cut_frame_psnr": 28.541055427259955
+  },
+  {
+    "scenario": "translation",
+    "seed": 2026,
+    "method": "Noisy",
+    "frames": 30,
+    "psnr": 20.772023708121544,
+    "ssim": 0.3489634721387936,
+    "residual_delta": 25.693155157155005,
+    "cut_frame_psnr": 20.770101178729202
+  },
+  {
+    "scenario": "translation",
+    "seed": 2026,
+    "method": "FFDNet Known",
+    "frames": 30,
+    "psnr": 30.95296825731091,
+    "ssim": 0.8444742610352987,
+    "residual_delta": 5.596735461004849,
+    "cut_frame_psnr": 30.919854658802688
+  },
+  {
+    "scenario": "translation",
+    "seed": 2026,
+    "method": "light",
+    "frames": 30,
+    "psnr": 26.125365893419733,
+    "ssim": 0.5738541367862325,
+    "residual_delta": 13.434521083174081,
+    "cut_frame_psnr": 26.25036160512224
+  },
+  {
+    "scenario": "translation",
+    "seed": 2026,
+    "method": "strong",
+    "frames": 30,
+    "psnr": 28.298320086703608,
+    "ssim": 0.6732406041951656,
+    "residual_delta": 9.976340491196204,
+    "cut_frame_psnr": 28.490918420441705
+  },
+  {
+    "scenario": "translation",
+    "seed": 2027,
+    "method": "Noisy",
+    "frames": 30,
+    "psnr": 20.769535562422394,
+    "ssim": 0.34906833445335894,
+    "residual_delta": 25.714738780054553,
+    "cut_frame_psnr": 20.773469274905803
+  },
+  {
+    "scenario": "translation",
+    "seed": 2027,
+    "method": "FFDNet Known",
+    "frames": 30,
+    "psnr": 30.94938801333412,
+    "ssim": 0.8444536161723514,
+    "residual_delta": 5.604128689601503,
+    "cut_frame_psnr": 30.990335735532497
+  },
+  {
+    "scenario": "translation",
+    "seed": 2027,
+    "method": "light",
+    "frames": 30,
+    "psnr": 26.110496687741538,
+    "ssim": 0.5738648250772173,
+    "residual_delta": 13.46631329635094,
+    "cut_frame_psnr": 26.195716606320776
+  },
+  {
+    "scenario": "translation",
+    "seed": 2027,
+    "method": "strong",
+    "frames": 30,
+    "psnr": 28.2868843773394,
+    "ssim": 0.6734216367878797,
+    "residual_delta": 9.991008594118316,
+    "cut_frame_psnr": 28.45243668608851
+  },
+  {
+    "scenario": "translation",
+    "seed": 2028,
+    "method": "Noisy",
+    "frames": 30,
+    "psnr": 20.76789594646441,
+    "ssim": 0.34871165946961946,
+    "residual_delta": 25.69120637301741,
+    "cut_frame_psnr": 20.748268570909403
+  },
+  {
+    "scenario": "translation",
+    "seed": 2028,
+    "method": "FFDNet Known",
+    "frames": 30,
+    "psnr": 30.939154947348534,
+    "ssim": 0.8443413078423773,
+    "residual_delta": 5.614074674145929,
+    "cut_frame_psnr": 31.006279214893052
+  },
+  {
+    "scenario": "translation",
+    "seed": 2028,
+    "method": "light",
+    "frames": 30,
+    "psnr": 26.07828938169355,
+    "ssim": 0.5716346613598555,
+    "residual_delta": 13.49920470139076,
+    "cut_frame_psnr": 26.27874874760499
+  },
+  {
+    "scenario": "translation",
+    "seed": 2028,
+    "method": "strong",
+    "frames": 30,
+    "psnr": 28.260034059256462,
+    "ssim": 0.6712686414209156,
+    "residual_delta": 10.019605307743467,
+    "cut_frame_psnr": 28.516835762386656
+  },
+  {
+    "scenario": "scene_cut",
+    "seed": 2026,
+    "method": "Noisy",
+    "frames": 30,
+    "psnr": 20.78821236488952,
+    "ssim": 0.40008037037981947,
+    "residual_delta": 25.471283163343156,
+    "cut_frame_psnr": 20.807355560066277
+  },
+  {
+    "scenario": "scene_cut",
+    "seed": 2026,
+    "method": "FFDNet Known",
+    "frames": 30,
+    "psnr": 30.704379771728036,
+    "ssim": 0.8495019830840985,
+    "residual_delta": 5.47850901739938,
+    "cut_frame_psnr": 30.405104884207468
+  },
+  {
+    "scenario": "scene_cut",
+    "seed": 2026,
+    "method": "light",
+    "frames": 30,
+    "psnr": 25.746880529450486,
+    "ssim": 0.5969190894502219,
+    "residual_delta": 13.835621765681676,
+    "cut_frame_psnr": 23.43461536649911
+  },
+  {
+    "scenario": "scene_cut",
+    "seed": 2026,
+    "method": "strong",
+    "frames": 30,
+    "psnr": 27.345610210005642,
+    "ssim": 0.6777386064096392,
+    "residual_delta": 10.662014075687953,
+    "cut_frame_psnr": 21.185797516545865
+  },
+  {
+    "scenario": "scene_cut",
+    "seed": 2027,
+    "method": "Noisy",
+    "frames": 30,
+    "psnr": 20.789291685715956,
+    "ssim": 0.4003039168206912,
+    "residual_delta": 25.489317417144775,
+    "cut_frame_psnr": 20.828124262952127
+  },
+  {
+    "scenario": "scene_cut",
+    "seed": 2027,
+    "method": "FFDNet Known",
+    "frames": 30,
+    "psnr": 30.704443398013847,
+    "ssim": 0.8494227526252394,
+    "residual_delta": 5.491818189620972,
+    "cut_frame_psnr": 30.41661554346465
+  },
+  {
+    "scenario": "scene_cut",
+    "seed": 2027,
+    "method": "light",
+    "frames": 30,
+    "psnr": 25.733582844097803,
+    "ssim": 0.5964161719576121,
+    "residual_delta": 13.884200709206718,
+    "cut_frame_psnr": 23.506097818751552
+  },
+  {
+    "scenario": "scene_cut",
+    "seed": 2027,
+    "method": "strong",
+    "frames": 30,
+    "psnr": 27.342527189052966,
+    "ssim": 0.6772364720298819,
+    "residual_delta": 10.70076881136213,
+    "cut_frame_psnr": 21.263639979436213
+  },
+  {
+    "scenario": "scene_cut",
+    "seed": 2028,
+    "method": "Noisy",
+    "frames": 30,
+    "psnr": 20.784718322328484,
+    "ssim": 0.3999261821820959,
+    "residual_delta": 25.4701338495527,
+    "cut_frame_psnr": 20.801413787893388
+  },
+  {
+    "scenario": "scene_cut",
+    "seed": 2028,
+    "method": "FFDNet Known",
+    "frames": 30,
+    "psnr": 30.7001996883068,
+    "ssim": 0.8494710784622507,
+    "residual_delta": 5.489901491573879,
+    "cut_frame_psnr": 30.433555944772067
+  },
+  {
+    "scenario": "scene_cut",
+    "seed": 2028,
+    "method": "light",
+    "frames": 30,
+    "psnr": 25.71872826397192,
+    "ssim": 0.5954348754626941,
+    "residual_delta": 13.872093745640345,
+    "cut_frame_psnr": 23.482231789688708
+  },
+  {
+    "scenario": "scene_cut",
+    "seed": 2028,
+    "method": "strong",
+    "frames": 30,
+    "psnr": 27.335070883240995,
+    "ssim": 0.6770367443181191,
+    "residual_delta": 10.685426575796944,
+    "cut_frame_psnr": 21.166849235764285
+  }
+]

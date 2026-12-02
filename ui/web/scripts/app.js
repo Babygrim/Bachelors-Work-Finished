@@ -9,7 +9,9 @@ let bindAdjustControls = () => {};
 let syncAdjustControls = () => {};
 let bindEnhanceControls = () => {};
 let syncEnhanceControls = () => {};
-let syncRestoreControls = () => {};
+let bindRestoreTab = () => {};
+let syncImageRestoreControls = () => {};
+let syncVideoRestoreControls = () => {};
 let bindCanvasControls = () => {};
 let bindVideoControls = () => {};
 let syncTrimTimeline = () => {};
@@ -19,6 +21,7 @@ async function loadFeatureModules() {
   const modules = [
     ['adjust', './modules/adjust.js'],
     ['enhance', './modules/enhance.js'],
+    ['restore', './modules/restore.js'],
     ['canvas', './modules/canvas.js'],
     ['video', './modules/video.js'],
   ];
@@ -29,7 +32,9 @@ async function loadFeatureModules() {
       if (name === 'adjust') {
         ({ bindAdjustControls, syncAdjustControls } = loaded);
       } else if (name === 'enhance') {
-        ({ bindEnhanceControls, syncEnhanceControls, syncRestoreControls } = loaded);
+        ({ bindEnhanceControls, syncEnhanceControls } = loaded);
+      } else if (name === 'restore') {
+        ({ bindRestoreTab, syncImageRestoreControls, syncVideoRestoreControls } = loaded);
       } else if (name === 'canvas') {
         ({ bindCanvasControls } = loaded);
       } else {
@@ -47,8 +52,9 @@ async function loadFeatureModules() {
 function disableUnavailableFeature(name) {
   unavailableFeatures.add(name);
   const selectors = {
-    adjust: '#effects-controls input, #inversion, #denoise-button',
+    adjust: '#effects-controls input, #inversion',
     enhance: '#enhance-controls input, #enhance-controls select, #upscale-button, #factor-options button',
+    restore: '#restore-controls input, #restore-controls select, #restore-button, #apply-restoration, #video-apply-restoration, #video-controls [data-tab="restore"] select, #video-controls [data-tab="restore"] input, #video-controls [data-tab="restore"] button',
     canvas: '#crop-button, #reset-scale-button, #fit-button, #scale-slider',
     video: '#video-toolbar button, #video-toolbar input, #video-toolbar select, #video-tools-bottom button, #video-tools-bottom input, #video-tools-bottom select, #video-controls button, #video-controls select, #trim-toolbar button',
   };
@@ -148,6 +154,7 @@ async function pauseCurrentVideoForHistoryChange() {
   return callApi('set_video_position', videoPlayer.currentTime);
 }
 
+// Returns whether the inspector controls are locked, for controls synced after this call.
 function setBusy(busy) {
   const imageUnavailable = !state?.has_image;
   const blocked = busy || imageLoading || resultPreviewId || effectBlocking || state?.image_loading;
@@ -162,6 +169,7 @@ function setBusy(busy) {
     $('#export-button').disabled = blocked;
   }
   unavailableFeatures.forEach(disableUnavailableFeature);
+  return Boolean(blocked || imageUnavailable);
 }
 
 document.addEventListener('click', (event) => {
@@ -214,9 +222,9 @@ function syncVideoTimeline() {
   setMuteButton($('#video-mute'), videoPlayer.muted);
 }
 
-function showVideoUpscaleStarting() {
+function showVideoJobStarting(title) {
   $('#job-overlay').hidden = false;
-  $('#job-status').textContent = 'Starting video upscale';
+  $('#job-status').textContent = title;
   $('#job-percent').textContent = '0%';
   $('#progress-fill').style.width = '0%';
   $('.progress-track').classList.remove('indeterminate');
@@ -244,8 +252,8 @@ function syncJobOverlay(job) {
   
   if (exporting) {
     jobDetail = `Writing ${state?.kind === 'video' ? 'video' : 'image'}`;
-  } else if (job.kind === 'video_upscale') {
-    // Video upscaling with time estimation
+  } else if (job.kind === 'video_upscale' || job.kind === 'video_restore') {
+    // Video upscaling or restoration with time estimation
     const framesInfo = `${job.current || 0}/${job.total || 0} frames`;
     const fpsInfo = `${Number(job.processing_fps || 0).toFixed(2)} fps`;
     const timeEstimateFormatted = job.time_estimate_formatted || '';
@@ -630,7 +638,9 @@ function syncControls(next) {
   syncJobOverlay(job);
   const previewHandoff = Boolean(resultPreviewId);
   $('#image-loading').hidden = !(imageLoading || previewHandoff);
-  setBusy(job.running);
+  const locked = setBusy(job.running);
+  // After setBusy, which would re-enable a missing FBCNN or a Restore button with nothing to do.
+  if (!isVideo) syncImageRestoreControls(next, pendingSettings, locked);
   $('#crop-button').disabled = !next.has_image || next.image_loading || job.running;
   $('#video-play').textContent = videoPlayer.paused ? '▶' : 'Ⅱ';
   $('#video-play').setAttribute('aria-label', videoPlayer.paused ? 'Play video' : 'Pause video');
@@ -649,12 +659,7 @@ function syncControls(next) {
       : next.settings.enhancement.model;
     renderModelInfo($('#video-model-info'), next.model_info?.[videoModel.value]);
     const videoSettingsLocked = job.running || next.video.realtime_running;
-    syncRestoreControls('video-', next, pendingSettings, videoSettingsLocked);
-    const temporal = $('#video-temporal-denoise');
-    temporal.value = pendingSettings.has('temporal_denoise')
-      ? pendingSettings.get('temporal_denoise')
-      : next.settings.enhancement.temporal_denoise;
-    temporal.disabled = videoSettingsLocked;
+    syncVideoRestoreControls(next, pendingSettings, videoSettingsLocked);
     syncVideoTimeline();
     syncTrimTimeline(next);
     const videoScale = pendingScale?.entryId === next.current_id ? pendingScale.value : next.scale || 1;
@@ -739,7 +744,7 @@ async function fetchAndApplyState() {
     if (state && next.revision < state.revision) return;
     if (
       next.job.status === 'Complete'
-      && ['upscale', 'denoise'].includes(next.job.kind)
+      && ['upscale', 'restore'].includes(next.job.kind)
       && previousId !== next.current_id
       && next.preview_loading
     ) {
@@ -942,8 +947,12 @@ $('#export-button').addEventListener('click', () => {
   return runAction('save_image');
 });
 $('#save-video-button').addEventListener('click', () => {
-  showVideoUpscaleStarting();
+  showVideoJobStarting('Starting video upscale');
   return runAction('start_video_upscale');
+});
+$('#video-restore-button').addEventListener('click', () => {
+  showVideoJobStarting('Starting video restoration');
+  return runAction('start_video_restore');
 });
 $('#remove-button').addEventListener('click', async () => {
   if (window.confirm('Remove this image and its edits?')) {
@@ -971,8 +980,9 @@ async function initialize() {
   $('#video-model-select').addEventListener('change', (event) => {
     renderModelInfo($('#video-model-info'), state?.model_info?.[event.target.value]);
   });
-  bindAdjustControls(setSetting, runAction);
+  bindAdjustControls(setSetting);
   bindEnhanceControls(setSetting, runAction);
+  bindRestoreTab(setSetting, runAction);
   bindVideoControls({
     $, callApi, runAction, getState: () => state, videoPlayer, realtimePlayer, syncVideoTimeline,
     applyPreview, setScale, setToast,

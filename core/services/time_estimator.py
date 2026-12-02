@@ -1,220 +1,181 @@
-"""Time approximation and estimation for video upscaling operations."""
+"""Processing-time estimates for video upscaling and image jobs.
 
-import math
+The video export (media_exporter.upscale_video_worker) runs three stages in parallel threads:
+the reader decodes and temporal-denoises, the main thread runs artifact removal and the upscaler,
+the writer resizes and feeds FFmpeg. A frame therefore costs as much as the slowest stage.
+The stage costs below were measured on the development machine (i5-11400, RX 6700 XT, ONNX
+Runtime DirectML, whole-frame tiles) in milliseconds per megapixel of the frame a stage works on.
+"""
+
+_DECODE_MS_PER_MPX = 2.2
+
+# SRVGGNetCompact runs every convolution at the input resolution: a * scale^2 + b * Mparams,
+# fitted on the 2x/4x compact models (0.6-1.2M parameters, within 10 %).
+_COMPACT_MAX_PARAMS = 3_000_000
+_COMPACT_FIT = {"fp16": (3.5, 106.0), "fp32": (2.6, 165.0)}
+# RRDBNet with 23 blocks (16.7M parameters). Lighter variants shrink only the trunk, which is
+# 91 % of the cost (anime_6B, 4.5M parameters, runs at a third of it).
+_RRDB_PARAMS = 16_700_000
+_RRDB_TRUNK_SHARE = 0.91
+_RRDB_MS_PER_MPX = {
+    ("fp16", 2): 377.0, ("fp32", 2): 645.0,
+    ("fp16", 4): 1650.0, ("fp32", 4): 2900.0,
+    ("fp16", 8): 2300.0, ("fp32", 8): 4600.0,
+}
+# realesr-general-v3 4x through ncnn/Vulkan, relative to DirectML fp16.
+_NCNN_SLOWDOWN = 5.2
+# ONNX Runtime's CPU provider (used when DirectML is unavailable), relative to DirectML fp32.
+_ORT_CPU_SLOWDOWN = 60.0
+# No model selected: resize + edge sharpening, per output Mpx.
+_RESIZE_ONLY_MS_PER_OUTPUT_MPX = 24.0
+# FBCNN artifact removal at the source resolution.
+_RESTORE_MS_PER_MPX = {"fp16": 215.0, "fp32": 375.0}
+# Temporal denoise per frame: (fixed ms, ms per Mpx) on the CPU and through OpenCL.
+_TEMPORAL_COST = {
+    ("light", False): (7.4, 68.4),
+    ("strong", False): (10.7, 114.6),
+    ("light", True): (22.0, 13.0),
+    ("strong", True): (35.0, 21.2),
+}
+# The reader shares the CPU with the model and encoder threads (measured 7-17 % slower).
+_READER_CONTENTION = 1.15
+# Share of the OpenCL temporal-denoise time that delays a model running on the same GPU.
+_OPENCL_MODEL_SLOWDOWN = 0.05
+# INTER_AREA downscale of the model output in the writer (0.2 ms/Mpx for 2:1, 1.4 for 4:3).
+_RESIZE_MS_PER_MPX = 1.0
+# FFmpeg throughput including the raw-frame pipe, per output Mpx: hardware H.264 (AMF 4.9 ms at
+# 720p, 29.1 ms at 4K) and libx264 -preset slow (12.8 ms at 720p, 115 ms at 4K, 263 ms at 5K).
+_HARDWARE_ENCODE_MS = (1.5, 3.4)
+_X264_MS_PER_MPX = 15.0
+# libx264's lookahead still holds about this many frames when the input ends.
+_X264_TAIL_FRAMES = 20
+_HARDWARE_TAIL_SECONDS = 0.1
+_ENCODER_START_SECONDS = 0.3
 
 
-class UpscalingTimeEstimator:
-    """Estimate processing time for video upscaling based on hardware and model characteristics.
-    
-    Benchmarks (fps - frames per second processed):
-    - GPU (DirectML): 15-45 fps depending on model/resolution
-    - CPU: 1-5 fps
-    - 4x upscaling is slower than 2x
-    - Anime models (6B blocks) are faster than general models (23B blocks)
+def _mpx(size):
+    return size[0] * size[1] / 1e6
+
+
+def upscale_ms_per_mpx(model_label, scale, device):
+    """Upscaler cost per source Mpx; `device` is factory.device_label() of the loaded upscaler."""
+    from core.models.model_info import describe_model
+
+    info = describe_model(model_label)
+    params = (info or {}).get("parameters") or _RRDB_PARAMS
+    precision = (info or {}).get("precision") or "fp32"
+
+    def directml(precision):
+        if params < _COMPACT_MAX_PARAMS:
+            per_scale, per_mparam = _COMPACT_FIT[precision]
+            return per_scale * scale * scale + per_mparam * params / 1e6
+        full = _RRDB_MS_PER_MPX.get((precision, scale), _RRDB_MS_PER_MPX[(precision, 4)])
+        return full * (1 - _RRDB_TRUNK_SHARE + _RRDB_TRUNK_SHARE * params / _RRDB_PARAMS)
+
+    if "DirectML" in device:
+        return directml(precision)
+    if "ncnn" in device:
+        return directml("fp16") * _NCNN_SLOWDOWN
+    return directml("fp32") * _ORT_CPU_SLOWDOWN
+
+
+def model_stage_ms(source_size, target_size, scale, model_label=None, device=None,
+                   restore_precision=None):
+    """Main-thread cost of one frame: FBCNN (when `restore_precision` is set) plus upscaling.
+
+    Without `model_label` the frame is resized and sharpened to `target_size`, or passed on as is
+    when that is the source size (restoration only).
     """
-    
-    # Baseline FPS for different models on GPU (DirectML)
-    GPU_FPS_BASELINE = {
-        "general_4x": 20,          # RealESRGAN_x4plus
-        "general_2x": 35,          # RealESRGAN_x2plus
-        "general_anime_4x": 28,    # RealESRGAN_x4plus_anime_6B (lighter model)
-        "lightweight_4x": 40,      # realesr-general-x4v3
+    source_mpx = _mpx(source_size)
+    cost = _RESTORE_MS_PER_MPX[restore_precision] * source_mpx if restore_precision else 0.0
+    if model_label is None:
+        if tuple(target_size) == tuple(source_size):
+            return cost
+        return cost + _RESIZE_ONLY_MS_PER_OUTPUT_MPX * _mpx(target_size)
+    return cost + upscale_ms_per_mpx(model_label, scale, device) * source_mpx
+
+
+def temporal_ms(mode, source_size, on_gpu):
+    if mode == "off":
+        return 0.0
+    fixed, per_mpx = _TEMPORAL_COST[(mode, bool(on_gpu))]
+    return fixed + per_mpx * _mpx(source_size)
+
+
+def _reader_ms(source_size, temporal_cost):
+    return (_DECODE_MS_PER_MPX * _mpx(source_size) + temporal_cost) * _READER_CONTENTION
+
+
+def prefer_opencl_temporal(mode, source_size, model_ms, discrete_gpu, model_running):
+    """Whether the temporal filter should run through OpenCL instead of on the CPU.
+
+    On a discrete GPU the CPU path is kept while the reader still keeps up with the model, since
+    it then costs nothing; past that OpenCL is used where it is faster (frames above ~0.26 Mpx).
+    Next to a compact 2x model at 1080p, strong mode ran at 172.9 ms/frame on OpenCL vs 270.7 on
+    the CPU; behind an RRDB model both took the model's time. An integrated GPU shares memory and
+    power with the CPU, so there OpenCL is used only when no model is running.
+    """
+    if mode == "off":
+        return False
+    if not discrete_gpu:
+        return not model_running
+    if _reader_ms(source_size, temporal_ms(mode, source_size, False)) <= model_ms:
+        return False
+    return temporal_ms(mode, source_size, True) < temporal_ms(mode, source_size, False)
+
+
+def estimate_video(total_frames, source_size, output_size, model_output_size, model_ms,
+                   temporal_mode="off", temporal_gpu=False, encoder="libx264"):
+    """Seconds from the first decoded frame to the finished file, plus the per-stage costs.
+
+    `model_output_size` is what the upscaler returns (source x model factor); the writer resizes
+    it when the export size differs. `encoder` is the FFmpeg video codec name.
+    """
+    temporal_cost = temporal_ms(temporal_mode, source_size, temporal_gpu)
+    reader = _reader_ms(source_size, temporal_cost)
+    model = model_ms + (_OPENCL_MODEL_SLOWDOWN * temporal_cost if temporal_gpu else 0.0)
+    output_mpx = _mpx(output_size)
+    hardware = encoder != "libx264"
+    if hardware:
+        encode = _HARDWARE_ENCODE_MS[0] + _HARDWARE_ENCODE_MS[1] * output_mpx
+        tail = _HARDWARE_TAIL_SECONDS
+    else:
+        encode = _X264_MS_PER_MPX * output_mpx
+        tail = _X264_TAIL_FRAMES * encode / 1000
+    resize = _RESIZE_MS_PER_MPX * _mpx(model_output_size) if model_output_size != output_size else 0.0
+    writer = resize + encode
+    stages = {"reader": reader, "model": model, "writer": writer}
+    bottleneck = max(stages, key=stages.get)
+    frame_ms = stages[bottleneck]
+    # The first frame passes through every stage before the pipeline overlaps them.
+    seconds = (
+        _ENCODER_START_SECONDS
+        + (reader + model + writer + max(0, total_frames - 1) * frame_ms) / 1000
+        + tail
+    )
+    return {
+        "total_seconds": seconds,
+        "formatted": format_time_estimate(seconds),
+        "fps": 1000 / frame_ms if frame_ms > 0 else 0.0,
+        "bottleneck": bottleneck,
+        "stage_ms": {name: round(value, 1) for name, value in stages.items()},
     }
-    
-    # CPU is roughly 15-20x slower than GPU
-    CPU_FPS_MULTIPLIER = 0.08
-    
-    def __init__(self):
-        self.last_estimate = None
-        self.last_actual = None
-    
-    @staticmethod
-    def _get_model_category(model_name: str) -> str:
-        """Categorize model for FPS estimation.
-        
-        Args:
-            model_name: Model name from dropdown
-            
-        Returns:
-            Model category string
-        """
-        lower = model_name.lower()
-        
-        if "anime" in lower:
-            return "general_anime_4x"
-        elif "x2" in lower or "2plus" in lower:
-            return "general_2x"
-        elif "general" in lower or "v3" in lower:
-            return "lightweight_4x"
-        else:
-            return "general_4x"
-    
-    @staticmethod
-    def _get_resolution_factor(input_resolution: tuple, scale: int) -> float:
-        """Calculate resolution adjustment factor for FPS estimation.
-        
-        Higher resolution = slower processing.
-        
-        Args:
-            input_resolution: (width, height) tuple of input video
-            scale: Upscaling factor (2, 4, 8)
-            
-        Returns:
-            Adjustment factor (1.0 = baseline, >1.0 = slower)
-        """
-        w, h = input_resolution
-        pixels = w * h
-        
-        # Baseline: 1920x1080 (2.07M pixels)
-        baseline_pixels = 1920 * 1080
-        
-        # Adjustment: more pixels = slower
-        # Roughly linear relationship
-        return max(0.3, pixels / baseline_pixels)
-    
-    def estimate_time(self, 
-                     total_frames: int,
-                     fps: float,
-                     input_resolution: tuple,
-                     scale: int,
-                     model_name: str,
-                     is_gpu: bool = True) -> dict:
-        """Estimate total processing time for video upscaling.
-        
-        Args:
-            total_frames: Total number of frames in video
-            fps: Frames per second of the video
-            input_resolution: (width, height) tuple
-            scale: Upscaling factor (2, 4, 8)
-            model_name: Model name from dropdown
-            is_gpu: True if using GPU, False if CPU
-            
-        Returns:
-            Dictionary with:
-            - 'total_seconds': Total estimated time in seconds
-            - 'hours': Hours component
-            - 'minutes': Minutes component  
-            - 'seconds': Seconds component
-            - 'formatted': Human-readable string like "2h 15m 30s"
-            - 'fps': Estimated frames per second for this configuration
-            - 'confidence': Confidence level (1-5, 5 being highest)
-        """
-        model_category = self._get_model_category(model_name)
-        base_fps = self.GPU_FPS_BASELINE.get(model_category, 20)
-        
-        # Apply adjustments
-        resolution_factor = self._get_resolution_factor(input_resolution, scale)
-        fps_adjusted = base_fps / resolution_factor
-        
-        if not is_gpu:
-            fps_adjusted *= self.CPU_FPS_MULTIPLIER
-        
-        # 4x scale is slower than 2x
-        if scale == 8:
-            fps_adjusted *= 0.4  # ~60% slower
-        elif scale == 4:
-            fps_adjusted *= 0.6  # ~40% slower
-        # 2x is baseline
-        
-        # Calculate time
-        total_seconds = max(1, total_frames / max(fps_adjusted, 0.1))
-        
-        # Convert to h:m:s
-        hours = int(total_seconds // 3600)
-        remaining = total_seconds - (hours * 3600)
-        minutes = int(remaining // 60)
-        seconds = int(remaining % 60)
-        
-        # Format as string
-        if hours > 0:
-            formatted = f"{hours}h {minutes}m {seconds}s"
-        elif minutes > 0:
-            formatted = f"{minutes}m {seconds}s"
-        else:
-            formatted = f"{seconds}s"
-        
-        # Confidence depends on input parameters and model knowledge
-        confidence = 3
-        if model_name in self.GPU_FPS_BASELINE.values() or "anime" in model_name.lower():
-            confidence = 4
-        if input_resolution in [(1920, 1080), (1280, 720)]:
-            confidence = 4
-        
-        estimate = {
-            "total_seconds": total_seconds,
-            "hours": hours,
-            "minutes": minutes,
-            "seconds": seconds,
-            "formatted": formatted,
-            "fps": round(fps_adjusted, 2),
-            "confidence": min(5, confidence),
-        }
-        
-        self.last_estimate = estimate
-        return estimate
-    
-    def record_actual_time(self, actual_seconds: float, estimate_dict: dict = None):
-        """Record actual processing time for future calibration.
-        
-        Args:
-            actual_seconds: Actual time taken in seconds
-            estimate_dict: Original estimate dict (for comparison)
-        """
-        self.last_actual = {
-            "seconds": actual_seconds,
-            "estimate": estimate_dict,
-        }
-    
-    def get_accuracy_ratio(self) -> float:
-        """Get ratio of estimated vs actual time (1.0 = perfect).
-        
-        Returns:
-            Ratio, or None if no estimate/actual recorded
-        """
-        if not self.last_estimate or not self.last_actual:
-            return None
-        
-        estimated = self.last_estimate["total_seconds"]
-        actual = self.last_actual["seconds"]
-        return estimated / actual if actual > 0 else None
-    
-    def estimate_total_time(self, progress_percent: int, elapsed_seconds: float) -> float:
-        """Estimate total time based on current progress and elapsed time.
-        
-        Args:
-            progress_percent: Current progress (0-100)
-            elapsed_seconds: Time elapsed so far in seconds
-            
-        Returns:
-            Estimated total time in seconds
-        """
-        if progress_percent <= 0 or progress_percent >= 100:
-            return max(1, elapsed_seconds)
-        
-        # Linear estimation: if we're at X%, total time = elapsed / (X/100)
-        estimated_total = elapsed_seconds / (progress_percent / 100.0)
-        
-        return max(elapsed_seconds, estimated_total)
 
 
-def format_time_estimate(total_seconds: int | float) -> str:
-    """Format seconds into human-readable h:m:s string.
-    
-    Args:
-        total_seconds: Total seconds
-        
-    Returns:
-        Formatted string like "1h 30m 45s"
-    """
+def estimate_total_time(progress_percent, elapsed_seconds):
+    """Total time extrapolated linearly from the progress reached after `elapsed_seconds`."""
+    if progress_percent <= 0 or progress_percent >= 100:
+        return max(1, elapsed_seconds)
+    return max(elapsed_seconds, elapsed_seconds / (progress_percent / 100.0))
+
+
+def format_time_estimate(total_seconds):
+    """Format seconds as "1h 30m 45s", "2m 5s" or "40s"."""
     total_seconds = int(total_seconds)
-    hours = total_seconds // 3600
-    remaining = total_seconds - (hours * 3600)
-    minutes = remaining // 60
-    seconds = remaining % 60
-    
+    hours, remaining = divmod(total_seconds, 3600)
+    minutes, seconds = divmod(remaining, 60)
     if hours > 0:
         return f"{hours}h {minutes}m {seconds}s"
-    elif minutes > 0:
+    if minutes > 0:
         return f"{minutes}m {seconds}s"
-    else:
-        return f"{seconds}s"
+    return f"{seconds}s"
