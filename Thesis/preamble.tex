@@ -99,7 +99,7 @@
  \clearpage{\centering\bfseries #1\par}\vspace{\baselineskip}}
 \newcommand{\rozdil}[2]{%
  \clearpage\refstepcounter{chapter}\phantomsection
- \addcontentsline{toc}{chapter}{РОЗДІЛ~\thechapter\quad\protect\MakeUppercase{#1}}
+ \addcontentsline{toc}{chapter}{РОЗДІЛ~\thechapter.\quad\protect\MakeUppercase{#1}}
  {\centering\bfseries РОЗДІЛ~\thechapter\par}
  \vspace{0.5\baselineskip}
  {\centering\bfseries\MakeUppercase{#2}\par}\vspace{\baselineskip}}
@@ -120,7 +120,7 @@
 \setlength{\cftbeforetoctitleskip}{0pt}
 \setlength{\cftaftertoctitleskip}{\baselineskip}
 \setcounter{tocdepth}{1}
-\renewcommand{\bibsection}{\unnumberedpart{СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ}}
+\renewcommand{\bibsection}{\unnumberedpart{ЛІТЕРАТУРА}}
 \setlength{\bibsep}{0pt}
 \AtBeginEnvironment{thebibliography}{\interlinepenalty=10000}
 \renewcommand{\bibfont}{\normalfont\normalsize}

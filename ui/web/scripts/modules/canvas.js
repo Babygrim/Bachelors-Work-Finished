@@ -25,6 +25,7 @@ export function bindCanvasControls({
   });
 
   $('#stage').addEventListener('pointerdown', (event) => {
+    if (event.target.closest('.video-toolbar, .video-tools-bottom')) return;
     const state = getState();
     if (!state?.has_image) return;
     if (cropMode || event.ctrlKey) {

@@ -285,8 +285,37 @@ export function bindVideoControls({
     videoPlayer.muted = volume === 0;
     syncVideoTimeline();
   });
-  $('#video-fullscreen').addEventListener('click', async () => {
-    const stage = $('#stage');
+  const stage = $('#stage');
+  const fullscreenButton = $('#video-fullscreen');
+  const fullscreenToolbars = [$('#video-toolbar'), $('#video-tools-bottom')].map((element) => ({
+    element,
+    parent: element.parentNode,
+    next: element.nextSibling,
+  }));
+  let fullscreenControlsTimer = null;
+  let fullscreenWindowSync = Promise.resolve();
+
+  function showFullscreenControls() {
+    if (document.fullscreenElement !== stage) return;
+    clearTimeout(fullscreenControlsTimer);
+    stage.classList.remove('fullscreen-idle');
+    fullscreenControlsTimer = setTimeout(() => {
+      stage.classList.add('fullscreen-idle');
+    }, 5000);
+  }
+
+  stage.addEventListener('pointermove', showFullscreenControls);
+  stage.addEventListener('pointerdown', showFullscreenControls);
+  stage.addEventListener('focusin', showFullscreenControls);
+  stage.addEventListener('keydown', showFullscreenControls);
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || document.fullscreenElement !== stage) return;
+    event.preventDefault();
+    document.exitFullscreen().catch((error) => {
+      setToast(`Could not exit full screen: ${error.message}`, 'error');
+    });
+  });
+  fullscreenButton.addEventListener('click', async () => {
     try {
       if (document.fullscreenElement) {
         await document.exitFullscreen();
@@ -294,10 +323,28 @@ export function bindVideoControls({
         await stage.requestFullscreen();
       }
     } catch (error) {
-      setToast(`Could not enter full screen: ${error.message}`, 'error');
+      setToast(`Could not change full screen: ${error.message}`, 'error');
     }
   });
   document.addEventListener('fullscreenchange', () => {
+    const fullscreen = document.fullscreenElement === stage;
+    clearTimeout(fullscreenControlsTimer);
+    stage.classList.remove('fullscreen-idle');
+    for (const { element, parent, next } of fullscreenToolbars) {
+      if (fullscreen) stage.appendChild(element);
+      else parent.insertBefore(element, next);
+    }
+    fullscreenButton.title = fullscreen ? 'Exit full screen (Esc)' : 'Full-screen video';
+    fullscreenButton.setAttribute('aria-label', fullscreenButton.title);
+    fullscreenButton.setAttribute('aria-pressed', String(fullscreen));
+    if (window.pywebview?.api) {
+      fullscreenWindowSync = fullscreenWindowSync
+        .then(() => callApi('set_video_fullscreen', fullscreen))
+        .catch((error) => {
+          setToast(`Could not change window full screen: ${error.message}`, 'error');
+        });
+    }
+    if (fullscreen) showFullscreenControls();
     const state = getState();
     if (state) applyPreview(state);
   });

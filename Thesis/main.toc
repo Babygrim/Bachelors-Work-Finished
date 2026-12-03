@@ -2,7 +2,7 @@
 \xpg@aux {}{english}
 \xpg@aux {}{ukrainian}
 \contentsline {chapter}{ВСТУП}{11}{section*.1}%
-\contentsline {chapter}{РОЗДІЛ~1\hskip 1em\relax \MakeUppercase {Характеристика об'єкта розробки, постановка задачі та аналіз літературних джерел}}{14}{section*.2}%
+\contentsline {chapter}{РОЗДІЛ~1.\hskip 1em\relax \MakeUppercase {Характеристика об'єкта розробки, постановка задачі та аналіз літературних джерел}}{14}{section*.2}%
 \contentsline {section}{\numberline {1.1}Характеристика об'єкта розробки та постановка задачі}{14}{section.1.1}%
 \contentsline {section}{\numberline {1.2}Спотворення відео та класичні методи покращення}{17}{section.1.2}%
 \contentsline {subsection}{\numberline {1.2.1}Основні види спотворень}{17}{subsection.1.2.1}%
@@ -29,7 +29,7 @@
 \contentsline {section}{\numberline {1.7}Огляд програм-аналогів}{31}{section.1.7}%
 \contentsline {section}{\numberline {1.8}Порівняльний аналіз і вибір методів}{32}{section.1.8}%
 \contentsline {section}{\numberline {1.9}Висновки до розділу~1}{34}{section.1.9}%
-\contentsline {chapter}{РОЗДІЛ~2\hskip 1em\relax \MakeUppercase {Системний аналіз та проєктування програмного забезпечення}}{36}{section*.10}%
+\contentsline {chapter}{РОЗДІЛ~2.\hskip 1em\relax \MakeUppercase {Системний аналіз та проєктування програмного забезпечення}}{36}{section*.10}%
 \contentsline {section}{\numberline {2.1}Межі системи та сценарії використання}{36}{section.2.1}%
 \contentsline {section}{\numberline {2.2}Дерево проблем і дерево цілей}{37}{section.2.2}%
 \contentsline {section}{\numberline {2.3}Вимоги до системи та її компонентів}{39}{section.2.3}%
@@ -38,7 +38,7 @@
 \contentsline {section}{\numberline {2.6}Модель виконання та ресурсний бюджет}{44}{section.2.6}%
 \contentsline {section}{\numberline {2.7}Діаграми функціонування системи}{46}{section.2.7}%
 \contentsline {section}{\numberline {2.8}Висновки до розділу~2}{47}{section.2.8}%
-\contentsline {chapter}{РОЗДІЛ~3\hskip 1em\relax \MakeUppercase {Розроблення алгоритмів та програмного рішення}}{49}{section*.19}%
+\contentsline {chapter}{РОЗДІЛ~3.\hskip 1em\relax \MakeUppercase {Розроблення алгоритмів та програмного рішення}}{49}{section*.19}%
 \contentsline {section}{\numberline {3.1}Архітектура та структура програмних модулів}{49}{section.3.1}%
 \contentsline {section}{\numberline {3.2}Підготовка моделей і виконання інференсу}{50}{section.3.2}%
 \contentsline {section}{\numberline {3.3}Алгоритм адаптивного поділу кадру на фрагменти}{52}{section.3.3}%
@@ -52,7 +52,7 @@
 \contentsline {section}{\numberline {3.8}Структури даних і збереження стану}{62}{section.3.8}%
 \contentsline {section}{\numberline {3.9}Проблеми, що виникли під час розроблення, та їх розв'язання}{63}{section.3.9}%
 \contentsline {section}{\numberline {3.10}Висновки до розділу~3}{65}{section.3.10}%
-\contentsline {chapter}{РОЗДІЛ~4\hskip 1em\relax \MakeUppercase {Експериментальна частина}}{66}{section*.30}%
+\contentsline {chapter}{РОЗДІЛ~4.\hskip 1em\relax \MakeUppercase {Експериментальна частина}}{66}{section*.30}%
 \contentsline {section}{\numberline {4.1}Вимоги до апаратно-програмного забезпечення та тестовий стенд}{66}{section.4.1}%
 \contentsline {section}{\numberline {4.2}Функціональне тестування програмного забезпечення}{67}{section.4.2}%
 \contentsline {section}{\numberline {4.3}Методика експериментів}{68}{section.4.3}%
@@ -64,7 +64,7 @@
 \contentsline {section}{\numberline {4.9}Аналіз результатів і практичні рекомендації}{77}{section.4.9}%
 \contentsline {section}{\numberline {4.10}Висновки до розділу~4}{79}{section.4.10}%
 \contentsline {chapter}{ВИСНОВКИ}{80}{section*.46}%
-\contentsline {chapter}{СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ}{82}{section*.47}%
+\contentsline {chapter}{ЛІТЕРАТУРА}{82}{section*.47}%
 \contentsline {chapter}{Додаток А. Програмний код основних функцій системи}{87}{section*.48}%
 \contentsline {chapter}{Додаток Б. Схеми архітектур нейромереж}{92}{section*.49}%
 \contentsline {chapter}{Додаток В. Архітектура системи}{98}{section*.50}%

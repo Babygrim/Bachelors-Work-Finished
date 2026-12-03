@@ -2,6 +2,25 @@
 
 Цей файл фіксує технічні рішення, проблеми та компроміси, пов'язані з відеоапскейлом і оптимізацією. Його можна використовувати як основу для опису реалізації та експериментів у пояснювальній записці.
 
+## 2026-12-03: аварійне завершення (0xC0000005) під час перемикання історії після FX
+
+Симптом: Windows закривав застосунок з `0xC0000005` у `onnxruntime_pybind11_state.pyd`. За `app_logs/logs.txt` FX (2x-NomosUni-compact, DirectML) кілька разів вмикався й вимикався, після чого вибір зображення в історії (21:19:19) запускав прев'ю ефектів, і процес падав.
+
+Причину відтворено детерміновано окремим процесом (код виходу `-1073741819`, faulthandler: `PreviewEffects.apply` → `session.run`). Достатньо, щоб DirectML-сесія прев'ю була створена раніше, а будь-яка інша DirectML-сесія (realtime-апскейлер, навіть без жодного кадру) була звільнена; наступний `run` прев'ю падає. Бісекція графа прев'ю на чистому ONNX Runtime 1.24.4: живі сесії з `ReduceMean`, `ReduceSum` або `GlobalAveragePool` (з динамічною і фіксованою формою) падають після звільнення сторонньої сесії. Сесії з `Conv`, `Pad`, `Round`, `Cast`, `Transpose` — ні. Конкурентний доступ і блокування тут ні до чого: сценарій послідовний.
+
+Виправлення: прибрано `ReduceMean` з GPU-графа прев'ю (`core/processing/preview_effects.py`). Середній рівень сірого для контрасту тепер є входом графа. Він рахується на CPU за кроковою вибіркою близько 64 тис. пікселів після яскравості та насиченості (~1,8 мс). Відхилення від точного CPU-шляху не перевищує 1 рівень яскравості (середнє ≤ 0,05), загальний час прев'ю 1050×1400 — близько 9 мс. Спільне блокування інференсу (`core/models/onnx_runtime.py`), додане раніше для одночасних `run` прев'ю та апскейлера, залишено. Після виправлення той самий сценарій (3 цикли × 3 FX-сесії зі звільненням між рендерами прев'ю, а також прев'ю під час FX) завершується без помилок, прев'ю лишається на DirectML. Тест `tests/test_preview_inference_lock.py` перевіряє відсутність reduce-операцій у графі та збіг графа з CPU-шляхом.
+## 2026-12-03: borderless video fullscreen and auto-hiding controls
+
+Fullscreen now fits the original video, MJPEG/PNG preview, or MSE player to the entire screen, ignoring editor inset, zoom and pan while preserving aspect ratio. Only aspect-ratio letterboxing remains; canvas decoration and editor overlays are removed. The existing playback and audio toolbars move into the fullscreen stage and return to their original positions on exit. Controls and cursor hide after five seconds without interaction and reappear on pointer movement. Escape and the fullscreen toolbar button both exit. The fullscreen-change event also synchronizes pywebview's native window mode to remove the Windows title bar and frame.
+
+Browser regression checks passed for all three media-element bounds, controls visible at 4.2 seconds and hidden at 5.2 seconds, cursor hiding, pointer wake-up, toolbar restoration, button exit, and Escape exit. Mocked native-window checks passed for enter/exit, repeated-state idempotency, invalid input and error propagation; actual native Windows fullscreen appearance was not exercised. JavaScript syntax, Python syntax and diff whitespace checks passed.
+
+## 2026-12-03: низький FPS realtime-моделей, відмінних від AMF
+
+Після додавання вибору формату кадру (JPEG 85/95, PNG) усі realtime-моделі, крім AMD VideoSR, працювали повільно. За `app_logs/logs.txt` одна й та сама модель 2x-NomosUni-compact на 1080p-виході давала 11–17 кадрів/с у JPEG 85 і лише 2–7 кадрів/с у PNG. Інференс не є вузьким місцем: Compact FP16 на 360p — 48,6 кадрів/с (див. 2026-12-01). AMF кодує кадри апаратним H.264 і формат кадру не використовує. Інші моделі кодували кожен 1920×1080 кадр на CPU в одному потоці (і лише для GPU-моделей; CPU-моделі — синхронно в основному циклі). Виміряно: JPEG — близько 30–40 мс, PNG (compression 1) — 140–180 мс на кадр, тобто стеля близько 25–30 та близько 6 кадрів/с незалежно від моделі.
+
+Кодування тепер виконується пулом потоків для всіх не-AMF моделей (JPEG — 2, PNG — 4 потоки, не більше половини логічних ядер). Кадри публікуються в порядку номерів, щойно готовий найстаріший; основний цикл блокується лише тоді, коли зайняті всі потоки. Із заглушкою апскейлера (ізоляція кодування) на тестовому 360p60-кліпі під паралельним експортом: JPEG 85 — 35,2 → 54,0 кадрів/с, PNG — 7,8 → 26,8 кадрів/с. Порядок кадрів, кеш-повтори та seek перевірено.
+
 ## 2026-12-01 (3): відтворювані експерименти для магістерської записки
 
 Додано `Thesis/experiments/run_benchmarks.py`, генератор таблиць `report_results.py`, сирі JSON, графіки та порівняння до/після. Використано production-фабрики моделей, `TemporalDenoiser`, `RealTimeVideoProcessor` і повний `upscale_video_worker`; код застосунку під час цієї серії не змінювався.
