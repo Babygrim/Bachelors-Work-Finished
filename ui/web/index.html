@@ -239,6 +239,14 @@
               <div class="control-label"><label for="video-realtime-mode">Algorithm</label></div>
               <select id="video-realtime-mode" disabled></select>
             </div>
+            <div class="control-group">
+              <div class="control-label"><label for="video-realtime-format">Frame quality</label></div>
+              <select id="video-realtime-format" disabled title="How upscaled frames are sent to this window. AMD VideoSR always streams H.264.">
+                <option value="jpeg85">Standard (JPEG 85)</option>
+                <option value="jpeg95">High (JPEG 95)</option>
+                <option value="png">Lossless (PNG, slower)</option>
+              </select>
+            </div>
             <p class="video-placeholder-note" id="realtime-status">Real-time preview is off.</p>
           </div>
           <div class="video-control-section" data-tab="restore">

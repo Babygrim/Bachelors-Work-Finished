@@ -6,7 +6,7 @@ from PIL import Image
 
 from core.services.app_logging import log_event
 from core.services.upscalers.constants import AMD_VIDEO_SR_MODEL
-from core.services.realtime_video import RealTimeVideoProcessor
+from core.services.realtime_video import FRAME_FORMATS, RealTimeVideoProcessor
 
 
 class VideoModule:
@@ -82,7 +82,7 @@ class VideoModule:
         log_event("video_trim_cleared")
         return True
 
-    def set_video_realtime_options(self, factor, mode):
+    def set_video_realtime_options(self, factor, mode, frame_format=None):
         with self._lock:
             entry = self._current()
             if (
@@ -112,10 +112,19 @@ class VideoModule:
                     "Select a real-time model supported by the output resolution.",
                 )
                 return False
+            if frame_format is not None:
+                if frame_format not in FRAME_FORMATS:
+                    return False
+                entry["realtime_frame_format"] = frame_format
             entry["realtime_factor"] = factor
             entry["realtime_model"] = mode
             self._touch()
-        log_event("realtime_options_changed", model=mode, factor=factor)
+        log_event(
+            "realtime_options_changed",
+            model=mode,
+            factor=factor,
+            frame_format=entry["realtime_frame_format"],
+        )
         return True
 
     def start_video_realtime(self, position=None, mode="", factor=None):
@@ -156,6 +165,7 @@ class VideoModule:
                 ffmpeg_path=(
                     self._ffmpeg_path() if mode == AMD_VIDEO_SR_MODEL else None
                 ),
+                frame_format=entry["realtime_frame_format"],
             )
             entry["realtime_processor"] = processor
             entry["realtime_url"] = self._video_stream.register_realtime(processor)
@@ -178,6 +188,7 @@ class VideoModule:
             "realtime_started",
             model=mode,
             factor=factor,
+            frame_format=processor.frame_format,
             position=start_position,
         )
         return True

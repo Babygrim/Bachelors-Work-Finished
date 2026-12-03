@@ -116,7 +116,7 @@ class VideoStreamServer:
                         break
                     handler.wfile.write(chunk)
                     remaining -= len(chunk)
-        except (BrokenPipeError, ConnectionResetError):
+        except ConnectionError:  # client went away; on Windows this is ConnectionAbortedError
             return
 
     def register_realtime(self, processor):
@@ -165,22 +165,23 @@ class VideoStreamServer:
         handler.send_header("Connection", "close")
         handler.end_headers()
         sequence = 0
+        content_type = f"Content-Type: {processor.frame_content_type}\r\n".encode("ascii")
         try:
             while processor.running or processor.error:
-                sequence, jpeg = processor.wait_for_frame(sequence)
-                if jpeg is None:
+                sequence, encoded = processor.wait_for_frame(sequence)
+                if encoded is None:
                     if processor.error:
                         break
                     continue
                 handler.wfile.write(
                     b"--frame\r\n"
-                    b"Content-Type: image/jpeg\r\n"
-                    + f"Content-Length: {len(jpeg)}\r\n\r\n".encode("ascii")
-                    + jpeg
+                    + content_type
+                    + f"Content-Length: {len(encoded)}\r\n\r\n".encode("ascii")
+                    + encoded
                     + b"\r\n"
                 )
                 handler.wfile.flush()
-        except (BrokenPipeError, ConnectionResetError):
+        except ConnectionError:  # client went away; on Windows this is ConnectionAbortedError
             return
 
     @staticmethod

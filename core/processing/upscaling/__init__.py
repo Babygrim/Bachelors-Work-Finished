@@ -40,6 +40,9 @@ def upscale_image(input_image, progress_bar_queue, keep_size, model, face_restor
         restored_bgr = upscaler_GFPGAN.enhance(bgr, progress_queue=progress_bar_queue)
         final_image = Image.fromarray(cv2.cvtColor(restored_bgr, cv2.COLOR_BGR2RGB))
     else:
+        if input_image.mode != "RGB":
+            # Entries are RGBA; the alpha is dropped here as in restore_source.
+            input_image = input_image.convert("RGB")
         img_bgr = cv2.cvtColor(np.array(input_image), cv2.COLOR_RGB2BGR)
         output_bgr = upscaler.enhance(img_bgr, progress_queue=progress_bar_queue)
         final_image = Image.fromarray(cv2.cvtColor(output_bgr, cv2.COLOR_BGR2RGB))

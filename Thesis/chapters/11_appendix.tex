@@ -1,198 +1,218 @@
-\appendixpart{А}{Відтворення експериментів та походження результатів}
-\label{app:reproduction}
-
-Для повторення дослідів потрібні робоче середовище застосунку,
-моделі в каталозі \texttt{weights}, FFmpeg і ffprobe у PATH.
-Скрипти та вимірювання розміщено в \nolinkurl{Thesis/experiments}.
-Під час запуску нові ваги й набори зображень не завантажуються.
-
-\textbf{А.1. Порядок виконання.}
-Команди запускаються з кореня репозиторію в PowerShell.
-Серії виконуються послідовно; при помилці запуск припиняється.
-
-\codescreenshot{run-experiments}
-
-Повторний запуск бенчмарків перезаписує результати, тому
-перед ним потрібно зберегти копію початкових JSON.
-
-Генератор \nolinkurl{report_results.py} без параметрів будує
-таблиці й графіки зі збережених даних.
-\nolinkurl{--regenerate-comparisons} відтворює лише ілюстровані
-випадки та перевіряє їхні метрики з допуском $10^{-4}$:
-PSNR/SSIM для фото, PSNR кадру переходу для відео.
-Початкові вимірювання при цьому залишаються незмінними.
-
-\textbf{А.2. Ідентифікація моделей.}
-У серіях використано такі файли:
-\begin{itemize}
-\item \texttt{weights/2x-NomosUni-compact-multijpg\_fp16.onnx};
-\item \texttt{weights/2x-NomosUni-compact-multijpg\_fp32.onnx};
-\item \texttt{weights/2x-REAL-General\_fp16.onnx};
-\item \texttt{weights/restore/ffdnet\_color\_fp16.onnx};
-\item \texttt{weights/restore/fbcnn\_color\_fp16.onnx}.
-\end{itemize}
-
-Контрольні суми моделей, коду й вимірювача збережено в
-\nolinkurl{environment.json}: поля \nolinkurl{weights_sha256},
-\nolinkurl{code_sha256} та \nolinkurl{benchmark_sha256}.
-
-\begin{table}[H]
-\caption{Зміст машинозчитуваних результатів}
-\centering\small
-\begin{tabular}{|p{4.0cm}|p{10.5cm}|}
-\hline
-Файл & Зміст і призначення \\ \hline
-\texttt{environment.json} & Версії, обладнання, провайдери, SHA-256,
-визначення метрик і початкові стани генератора \\ \hline
-\texttt{noise.json} & 108 рядків: зображення, $\sigma$, seed, метод,
-оцінена сила, PSNR і SSIM \\ \hline
-\texttt{jpeg.json} & 18 рядків: зображення, QF, Auto-сила, метод і якість \\ \hline
-\texttt{sr\_quality.json} & 12 рядків: три зображення, чотири SR-методи \\ \hline
-\texttt{speed.json} & 36 рядків по 20 тривалостей; створення сесії
-та прогрітий інференс розділені \\ \hline
-\texttt{temporal.json} & 36 рядків: сценарій, seed, метод, якість,
-$D_e$ та PSNR контрольного кадру \\ \hline
-\texttt{realtime.json} & Шість проходів із часовими мітками
-передавання кадрів, першою затримкою й діагностикою кешу \\ \hline
-\texttt{exports.json} & Три повні експорти, параметри завдання,
-SHA-256 входу, декодована кількість кадрів і ffprobe-потоки \\ \hline
-\end{tabular}
-\end{table}
-
-\textbf{А.3. Перевірка вихідного відео.}
-Кадри й параметри потоків готового файла перевіряються командою:
-
-\codescreenshot{probe-video}
-
-Перевіряються \texttt{width}, \texttt{height},
-\nolinkurl{nb_read_frames}, \texttt{duration}, частота
-та наявність потоку з \nolinkurl{codec_type=audio}.
-
-\textbf{А.4. Збирання записки.}
-Документ компілюється XeLaTeX
-із Times New Roman. Перед збиранням скрипт
-\nolinkurl{render_code_listings.py} оновлює зображення коду.
-У каталозі \texttt{Thesis} виконуються команди:
-
-\codescreenshot{build-document}
-
-Повторні проходи для змісту, посилань і лічильників виконує
-\texttt{latexmk}. Відлік сторінок починається з анотації;
-номери відображаються від Вступу.
-
-\appendixpart{Б}{Фрагменти реалізації та вимірювального коду}
+\appendixcover[ДОДАТКИ]{А}{Програмний код основних функцій системи}
 \label{app:code}
 
-Лістинги подано як зображення фрагментів поточного проєкту
-без рамок, зі збереженням номерів рядків вихідних файлів.
-Імпорти, константи й допоміжні методи наведено в електронних
-вихідних файлах.
+{\centering\bfseries Програмний код основних функцій системи\par}
+\vspace{\baselineskip}
 
-\noindent\begin{minipage}{\linewidth}
-\textbf{Лістинг Б.1. Вибір рівномірної сітки тайлів.}
-Алгоритм перебирає кількість
-прямокутників від меншої до
-більшої та обирає допустиму
-форму з мінімальною площею
-входу для цього числа.
-Функція \texttt{fits} задає
-обмеження конкретної моделі.
+Нижче наведено фрагменти основних програмних модулів розробленої системи
+та вимірювального коду експериментів. Ідентифікатори збережено без змін,
+а коментарі скорочено й перекладено українською.
 
-\codescreenshot{tile-grid}
-\end{minipage}\par
+Функція вибору сітки фрагментів (файл \nolinkurl{core/models/onnx_realesrganer.py})
+перебирає кількість фрагментів від однієї до допустимого максимуму і повертає
+перше розташування, за якого вхід моделі вміщується в обмеження відеокарти.
 
-\noindent\begin{minipage}{\linewidth}
-\textbf{Лістинг Б.2. Життєвий цикл часового вікна.}
-Метод \texttt{push} повертає
-кадри лише після накопичення
-правого контексту.
-\texttt{flush} повертає
-залишок за доступними
-сусідами й очищає
-внутрішні списки.
-Цей фрагмент не
-містить детектора
-зміни сцени.
+\codeimage{even_grid}
 
-\codescreenshot{temporal-window}
-\end{minipage}\par
+Підготовка кадру та відновлення його формату вбудовуються безпосередньо
+в граф моделі (файл \nolinkurl{core/models/onnx_io.py}), тому модель отримує
+і повертає звичайний кадр BGR типу \texttt{uint8}.
 
-\noindent\begin{minipage}{\linewidth}
-\textbf{Лістинг Б.3. Перевірка енкодера на фактичному розмірі.}
-Пробний однокадровий запуск
-відділяє оголошену наявність
-енкодера від його здатності
-відкрити конкретний вихід.
-Після вибору результат
-кешується за шляхом
-FFmpeg та розміром кадру,
-а вибраний кодек
-записується в журнал.
+\codeimage{image_io}
 
-\codescreenshot{encoder-probe}
-\end{minipage}\par
+Основний метод часового фільтра (файл \nolinkurl{core/processing/temporal_denoise.py})
+вирівнює сусідні кадри за оптичним потоком і зважує кожен піксель сусіда
+залежно від його відмінності від центрального кадру.
 
-\noindent\begin{minipage}{\linewidth}
-\textbf{Лістинг Б.4. Визначення метрик у контрольному експерименті.}
-Перевірка розміру й типу
-передує обчисленню, щоб
-випадково не оцінити
-несумісні масиви.
-Діапазон 255 задано
-явно для обох метрик.
+\codeimage{temporal_filter}
 
-\codescreenshot{quality-metrics}
-\end{minipage}\par
+Цикл інтерактивного перегляду (файл \nolinkurl{core/services/realtime_video.py})
+спершу шукає кадр у кеші, а новий кадр масштабує, стискає в JPEG і зберігає.
 
-\noindent\begin{minipage}{\linewidth}
-\textbf{Лістинг Б.5. Вимірювання прогрітого інференсу.}
-Однакова послідовність
-з 20 кадрів застосовується
-до всіх методів. Вихід
-перевіряється після
-кожного виклику, а
-метрики якості не
-входять у часовий
-інтервал.
+\codeimage{realtime_loop}
 
-\codescreenshot{warm-inference}
-\end{minipage}\par
+\appendixcover{Б}{Схеми архітектур нейромереж}
 
-\appendixpart{В}{Формати даних і результати перевірок}
-\label{app:contracts}
+\stampsheet[Схеми архітектур нейромереж]{Архітектура прихованих шарів ESRGAN (RRDB) (за~\cite{esrgan,bkr})}
+ {\includegraphics[width=155mm]{images/appendix/bkr_esrgan.jpg}}
+\stampsheet{Генератор і дискримінатор Real-ESRGAN (за~\cite{realesrgan,bkr})}
+ {\includegraphics[width=155mm]{images/appendix/bkr_realesrgan.jpg}}
+\stampsheet{Архітектура компактної моделі SRVGGNetCompact (за~\cite{realesrgan})}{%
+\begin{tikzpicture}[dg,node distance=6mm]
+\node[data=1.8cm] (in) {Кадр\\$H\times W\times 3$};
+\node[block=2.6cm,below=of in] (c0) {Згортка $3\times3$\\$3\to64$, PReLU};
+\node[block=2.6cm,below=of c0] (c1) {Згортка $3\times3$\\$64\to64$, PReLU};
+\node[below=3mm of c1,font=\Large] (dots) {$\vdots$};
+\node[block=2.6cm,below=3mm of dots] (cn) {Згортка $3\times3$\\$64\to64$, PReLU};
+\node[block=2.6cm,below=of cn] (last) {Згортка $3\times3$\\$64\to3s^2$};
+\node[block=2.6cm,below=of last] (ps) {Pixel Shuffle\\($\times s$)};
+\node[draw=dgline,circle,inner sep=1pt,below=of ps] (sum) {$+$};
+\node[data=2.2cm,below=of sum] (out) {Результат\\$sH\times sW\times 3$};
+\node[block=3.0cm] (up) at ($(ps)+(-5.0,0)$) {Збільшення входу\\методом найближчого\\сусіда ($\times s$)};
+\node[group,fit=(c1)(dots)(cn)] (body) {};
+\node[grouplabel,anchor=west,align=left] at ($(body.east)+(1mm,0)$) {$N$ однакових згорток\\(16--32 для різних моделей)};
+\draw[flow] (in)--(c0); \draw[flow] (c0)--(c1); \draw[flow] (cn)--(last);
+\draw[flow] (last)--(ps); \draw[flow] (ps)--(sum); \draw[flow] (sum)--(out);
+\draw[flow] (in.west) -| (up.north);
+\draw[flow] (up.south) |- (sum.west);
+\end{tikzpicture}}
 
-\begin{table}[H]
-\caption{Вхідні та вихідні дані основних етапів}
-\centering\small
-\begin{tabular}{|p{3.0cm}|p{5.7cm}|p{5.4cm}|}
-\hline
-Етап & Вхід & Вихід \\ \hline
-Декодування & Відеофайл, позиція & BGR, HWC, \texttt{uint8} \\ \hline
-Фото-Restore & BGR-кадр, вибрані кроки та їхня сила & Відновлений BGR-кадр \\ \hline
-Часовий фільтр & Кадри, Light/Strong & Кадри після \texttt{push}/\texttt{flush} \\ \hline
-Апскейлер & BGR-кадр, модель, масштаб & Збільшений BGR-кадр \\ \hline
-Енкодер & Кадри, FPS, джерело звуку & Завершений відеофайл \\ \hline
-JPEG-перегляд & Кадр або кешований результат &
-Стиснене зображення з порядковим номером \\ \hline
-AMF-перегляд & Кадри, параметри обробки &
-H.264/fMP4-потік \\ \hline
-\end{tabular}
-\end{table}
+\stampsheet{Архітектура мережі шумозаглушення FFDNet (за~\cite{ffdnet})}{%
+\begin{tikzpicture}[dg,node distance=6mm]
+\node[data=2.2cm] (in) {Зашумлене RGB\\$H\times W\times 3$};
+\node[block=3.4cm,below=of in] (un) {Pixel Unshuffle ($\times2$):\\чотири підзображення\\$\frac{H}{2}\times\frac{W}{2}\times12$};
+\node[data=2.4cm] (sig) at ($(un)+(5.4,0)$) {Карта рівня\\шуму $\sigma$\\$\frac{H}{2}\times\frac{W}{2}\times1$};
+\node[block=3.4cm,below=of un] (cat) {Об'єднання каналів\\($12+1=13$)};
+\node[block=3.4cm,below=of cat] (c0) {Згортка $3\times3$\\$13\to96$, ReLU};
+\node[block=3.4cm,below=of c0] (c1) {10 згорток $3\times3$\\$96\to96$, ReLU};
+\node[block=3.4cm,below=of c1] (c2) {Згортка $3\times3$\\$96\to12$};
+\node[block=3.4cm,below=of c2] (ps) {Pixel Shuffle ($\times2$)};
+\node[data=2.2cm,below=of ps] (out) {Очищене RGB\\$H\times W\times 3$};
+\draw[flow] (in)--(un); \draw[flow] (un)--(cat); \draw[flow] (sig.south) |- (cat.east);
+\draw[flow] (cat)--(c0); \draw[flow] (c0)--(c1); \draw[flow] (c1)--(c2);
+\draw[flow] (c2)--(ps); \draw[flow] (ps)--(out);
+\node[grouplabel,align=left,anchor=west] at ($(c1.east)+(6mm,0)$) {однакові ваги для $\sigma=0\ldots75$:\\силою очищення керує лише\\значення карти $\sigma$};
+\end{tikzpicture}}
 
-\begin{table}[H]
-\caption{Зіставлення вимог і результатів перевірки}
-\centering\small
-\begin{tabular}{|p{4.0cm}|p{5.8cm}|p{4.3cm}|}
-\hline
-Властивість & Перевірка & Результат \\ \hline
-Розмір SR-виходу & Кожний виклик; 360p, 540p, 720p & Відповідає масштабу $2\times$ \\ \hline
-Число часових кадрів & Дев'ять входів по 30 кадрів & Збережено після \texttt{flush} \\ \hline
-Частота перегляду & Шість проходів 360p-кліпу & Перший прохід: AMF близько 30, Compact 25,53~кадрів/с \\ \hline
-Кеш перегляду & Повторний прохід, 90 кадрів & 90 звернень до готових кадрів \\ \hline
-Повний експорт & Два режими, діапазон 0--2 с & 119 кадрів, аудіо наявне \\ \hline
-Зміна сцени & Перший кадр після переходу & Залишок старої сцени у Strong \\ \hline
-Показ і звук & Часові мітки клієнта й аудіовиходу & Потребує вимірювання \\ \hline
-Інші GPU та ncnn & Однакові ваги й параметри & Потребує вимірювання \\ \hline
-\end{tabular}
-\end{table}
+\stampsheet{Схема мережі усунення JPEG-артефактів FBCNN (за~\cite{fbcnn})}{%
+\begin{tikzpicture}[dg,node distance=7mm]
+\node[data=2.2cm] (in) {Стиснене\\зображення};
+\node[block=3.4cm,below=of in] (enc) {Декомпозер (енкодер):\\залишкові блоки,\\зменшення сітки};
+\node[block=3.4cm,below=14mm of enc] (dec) {Реконструктор (декодер)\\з блоками QF-уваги};
+\node[data=2.2cm,below=of dec] (out) {Відновлене\\зображення};
+\node[block=3.0cm] (pred) at ($(enc)+(5.6,0)$) {Предиктор QF\\(оцінка якості\\стиснення)};
+\node[block=3.0cm] (ctrl) at ($(dec)+(5.6,0)$) {Гнучкий контролер:\\QF $\to$ параметри\\модуляції $\gamma,\beta$};
+\node[plain=2.6cm] (user) at ($(ctrl)+(4.4,0)$) {Ручна сила\\$1-QF/100$};
+\draw[flow] (in)--(enc); \draw[flow] (enc)--node[flowlabel,right]{ознаки}(dec); \draw[flow] (dec)--(out);
+\draw[flow] (enc)--(pred); \draw[flow] (pred)--node[flowlabel,right]{QF}(ctrl); \draw[flow] (ctrl)--(dec);
+\draw[flow,dashed] (user)--(ctrl);
+\draw[flow] (enc.west) -- ++(-0.8,0) |- node[flowlabel,pos=0.25,left]{пропускні\\зв'язки} (dec.west);
+\end{tikzpicture}}
 
+\appendixcover{В}{Архітектура системи}
+
+\stampsheet[Архітектура системи]{Узагальнена структурна схема системи}{\begin{tikzpicture}[dg,execute at begin picture={\setstretch{1}},
+ media/.style={->,draw=dgaccent,line width=1.1pt}]
+\node[block=4.4cm] (ui) at (0,0) {Інтерфейс\\HTML / CSS / JavaScript};
+\node[block=3.4cm] (api) at (0,-2.3) {WebApp\\стан, історія, параметри};
+\node[block=3.4cm] (worker) at (-5.2,-2.3) {Процес фотооперацій\\(окремий процес)};
+\node[block=3.4cm] (http) at (5.2,-2.3) {Локальний\\HTTP-сервер};
+\node[block=3.4cm] (jobs) at (-2.5,-4.7) {Менеджер задач,\\експорт відео};
+\node[block=3.4cm] (rt) at (2.5,-4.7) {Сервіс перегляду,\\кеш кадрів};
+\node[block=3.4cm] (models) at (-2.5,-7.3) {Адаптери моделей:\\ONNX Runtime\\(DirectML), ncnn};
+\node[block=3.4cm] (ffmpeg) at (2.5,-7.3) {OpenCV, FFmpeg,\\AMF};
+\node[plain=13.2cm] (files) at (0,-9.5) {Файлова система: джерела, ваги моделей, тимчасові та готові результати, журнал};
+\draw[flow] (ui) -- node[flowlabel,right]{виклики API, стан} (api);
+\draw[flow] (api) -- (worker);
+\draw[flow] (api) -- (jobs);
+\draw[flow] (api) -- (rt);
+\draw (jobs.south) -- (-2.5,-6.0);
+\draw (rt.south) -- (2.5,-6.0);
+\draw (-2.5,-6.0) -- (2.5,-6.0);
+\draw[flow] (-2.5,-6.0) -- (models);
+\draw[flow] (2.5,-6.0) -- (ffmpeg);
+\draw[flow] (ffmpeg) -- (files.north -| ffmpeg);
+\draw[flow] (models) -- (files.north -| models);
+\draw[flow] (worker.west) -- ++(-0.5,0) |- (files.west);
+\draw[media] (rt.north east) -- node[flowlabel,right=1mm,pos=0.4]{кадри} (http.south west);
+\draw[media] (http.north) |- node[flowlabel,above,pos=0.75]{MJPEG / H.264} (ui.east);
+\begin{scope}[on background layer]
+\node[group,fit=(api)(jobs)(worker)(models)(ffmpeg)(http)] (py) {};
+\end{scope}
+\node[grouplabel,anchor=north west] at (py.north west) {Основний процес Python};
+\end{tikzpicture}%
+}
+\stampsheet{Структура програмних модулів редактора}{\begin{tikzpicture}[dg]
+\node[block=15.4cm] (ui) at (0,0)
+ {\textbf{Інтерфейс користувача} (\texttt{ui/web}): HTML, CSS, JavaScript\\
+  історія, область перегляду, шкала часу, вкладки інспектора};
+\node[block=3.3cm] (media) at (-5.8,-2.9) {MediaModule\\медіа, історія,\\обрізання};
+\node[block=3.3cm] (video) at (-1.95,-2.9) {VideoModule\\відео, інтерактивний\\перегляд};
+\node[block=3.3cm] (ops) at (1.9,-2.9) {OperationsModule\\задачі, параметри,\\скасування};
+\node[block=3.3cm] (mgr) at (5.75,-2.9) {ModelManager,\\EffectsManager\\моделі, ефекти};
+\node[group,fit=(media)(video)(ops)(mgr)] (facade) {};
+\node[grouplabel,anchor=east] at ([xshift=-4mm]facade.north east)
+ {фасад \texttt{WebApp} (\nolinkurl{core/application.py})};
+\coordinate (callx) at ([xshift=-4.6cm]ui.south);
+\coordinate (statex) at ([xshift=0.8cm]ui.south);
+\draw[flow] (callx) -- node[flowlabel,right=1mm,fill=none]{виклики API (pywebview)}
+ (callx |- facade.north);
+\draw[flow] (statex |- facade.north) -- node[flowlabel,right=1mm,fill=none]{запит стану \texttt{get\_state()}}
+ (statex);
+\node[block=4.7cm] (srv) at (-5.3,-6.0)
+ {\textbf{core/services}\\процес ImageWorker,\\експорт відео, перегляд,\\HTTP-сервер потоку,\\оцінка часу};
+\node[block=4.4cm] (proc) at (0,-6.0)
+ {\textbf{core/processing}\\відновлення фото,\\часовий фільтр,\\оцінка шуму, поділ\\на фрагменти, ефекти};
+\node[block=4.7cm] (mod) at (5.3,-6.0)
+ {\textbf{core/models}\\фабрика апскейлерів,\\адаптер ONNX Runtime,\\FBCNN, FFDNet, GFPGAN,\\архітектури мереж};
+\draw[flow] (facade.south -| srv.north) -- (srv.north);
+\draw[flow] (facade.south -| proc.north) -- (proc.north);
+\draw[flow] (facade.south -| mod.north) -- (mod.north);
+\draw[flow] (srv) -- (proc);
+\draw[flow] (proc) -- (mod);
+\node[plain=3.4cm] (ff) at (-6.0,-8.8) {FFmpeg\\(AMF, libx264)};
+\node[plain=3.4cm] (cv) at (-2.0,-8.8) {OpenCV};
+\node[plain=3.4cm] (ort) at (2.0,-8.8) {ONNX Runtime,\\DirectML};
+\node[plain=3.4cm] (w) at (6.0,-8.8) {каталог \texttt{weights}\\(ONNX, ncnn)};
+\node[group,fit=(ff)(cv)(ort)(w)] (ext) {};
+\node[grouplabel,anchor=north] at (ext.south) {зовнішні бібліотеки та файли моделей};
+\draw[flow] (srv.south -| ff.north) -- (ff.north);
+\draw[flow] (proc.south -| cv.north) -- (cv.north);
+\draw[flow] (mod.south -| ort.north) -- (ort.north);
+\draw[flow] (mod.south -| w.north) -- (w.north);
+\draw[flow,accent] (srv.west) -- ++(-0.35,0) |- node[pos=0.25,flowlabel,rotate=90,above=1pt]
+ {відеопотік через HTTP} (ui.west);
+\end{tikzpicture}%
+}
+\stampsheet{Діаграма прецедентів системи}{\begin{tikzpicture}[dg,execute at begin picture={\setstretch{1}},
+ rel/.style={dashed,draw=dgline,-{Straight Barb[length=2mm]}},
+ rellabel/.style={font=\footnotesize,fill=white,inner sep=1pt}]
+\node[usecase] (open) at (0,0) {Відкрити фото\\або відео};
+\node[usecase] (live) at (0,-1.75) {Переглядати відео\\з масштабуванням\\у реальному часі};
+\node[usecase] (photo) at (0,-3.6) {Масштабувати або\\відновити фото};
+\node[usecase] (export) at (0,-5.3) {Експортувати\\оброблене відео};
+\node[usecase] (history) at (0,-7.0) {Переглянути історію,\\порівняти результати};
+\node[usecase] (model) at (7.0,-2.6) {Налаштувати модель\\і засіб виконання};
+\node[usecase] (clip) at (7.0,-5.0) {Обробити тестовий\\фрагмент};
+\node[usecase] (cancel) at (7.0,-6.8) {Скасувати\\операцію};
+\pic at (-4.6,-3.6) {actor={Користувач}};
+\coordinate (user) at (-4.3,-3.28);
+\foreach \uc in {open,live,photo,export,history} \draw (user) -- (\uc.west);
+\draw[rel] (live) -- node[rellabel,sloped,above]{«include»} (model);
+\draw[rel] (photo) -- node[rellabel,above]{«include»} (model);
+\draw[rel] (export) -- node[rellabel,sloped,below]{«include»} (model);
+\draw[rel] (clip) -- node[rellabel,sloped,above]{«extend»} (export);
+\draw[rel] (cancel) -- node[rellabel,sloped,below]{«extend»} (export.south east);
+\begin{scope}[on background layer]
+\node[group,fit=(open)(history)(model)(cancel)] (sys) {};
+\end{scope}
+\node[grouplabel,anchor=south east] at (sys.north east) {Локальний відеоредактор};
+\end{tikzpicture}%
+}
+\stampsheet{Діаграма послідовності інтерактивного перегляду}{\begin{tikzpicture}[dg,execute at begin picture={\setstretch{1}},
+ msg/.style={->,draw=dgline},
+ ret/.style={->,draw=dgline,dashed},
+ mlabel/.style={font=\footnotesize,above,inner sep=1.5pt,fill=white,align=center}]
+\foreach \x/\nm/\txt in {0/ui/Інтерфейс\\(JavaScript),3.4/api/WebApp\\(міст pywebview),
+ 6.8/srv/Сервіс\\перегляду,10.2/mod/Модель або\\FFmpeg (AMF),13.6/http/Локальний\\HTTP-сервер} {
+ \node[block=2.85cm,anchor=south,minimum height=12mm] (\nm) at (\x,-0.4) {\txt};
+ \draw[dgline!70,dashed] (\nm.south) -- (\x,-11.4);}
+\draw[msg] (0,-1.3) -- node[mlabel]{start\_video\_realtime\\(позиція, модель)} (3.4,-1.3);
+\draw[msg] (3.4,-2.2) -- node[mlabel]{створення, start()} (6.8,-2.2);
+\draw[msg] (3.4,-3.0) -- node[mlabel,pos=0.82]{register\_realtime()} (13.6,-3.0);
+\draw[ret] (13.6,-3.6) -- node[mlabel,pos=0.82]{адреса потоку} (3.4,-3.6);
+\draw[ret] (3.4,-4.2) -- node[mlabel]{True} (0,-4.2);
+\draw[msg] (0,-5.0) -- node[mlabel]{get\_state()} (3.4,-5.0);
+\draw[ret] (3.4,-5.6) -- node[mlabel]{адреса, стан} (0,-5.6);
+\draw[msg] (0,-6.4) -- node[mlabel,pos=0.8]{запит потоку (MJPEG або MP4 для MSE)} (13.6,-6.4);
+\draw[msg] (6.8,-7.6) -- node[mlabel]{кадр BGR} (10.2,-7.6);
+\draw[ret] (10.2,-8.2) -- node[mlabel]{оброблений кадр} (6.8,-8.2);
+\draw[msg] (6.8,-8.7) -- ++(0.7,0) -- node[font=\footnotesize,right]{стиснення, кеш} ++(0,-0.45) -- (6.8,-9.15);
+\draw[msg] (6.8,-9.7) -- node[mlabel]{публікація кадру} (13.6,-9.7);
+\draw[msg] (13.6,-10.3) -- node[mlabel,pos=0.8]{кадр потоку} (0,-10.3);
+\draw[msg] (0,-11.0) -- node[mlabel]{seek / pause / stop} (3.4,-11.0);
+\draw[draw=dgline] (-1.3,-7.0) rectangle (14.9,-10.6);
+\node[font=\footnotesize,anchor=north west,draw=dgline,fill=white,inner sep=2pt]
+ at (-1.3,-7.0) {цикл [для кожного кадру]};
+\end{tikzpicture}%
+}

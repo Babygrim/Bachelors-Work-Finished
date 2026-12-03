@@ -118,6 +118,7 @@ class MediaStateManager:
                     "realtime_url": entry["realtime_url"],
                     "realtime_factor": entry["realtime_factor"],
                     "realtime_model": entry["realtime_model"],
+                    "realtime_frame_format": entry["realtime_frame_format"],
                     "realtime_options": self._realtime_output_options(entry),
                     "realtime_transport": (
                         "mse"

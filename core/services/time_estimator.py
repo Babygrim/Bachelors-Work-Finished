@@ -163,8 +163,13 @@ def estimate_video(total_frames, source_size, output_size, model_output_size, mo
 
 
 def estimate_total_time(progress_percent, elapsed_seconds):
-    """Total time extrapolated linearly from the progress reached after `elapsed_seconds`."""
-    if progress_percent <= 0 or progress_percent >= 100:
+    """Total time extrapolated linearly from the progress reached after `elapsed_seconds`.
+
+    None before any progress: there is nothing to extrapolate from yet.
+    """
+    if progress_percent <= 0:
+        return None
+    if progress_percent >= 100:
         return max(1, elapsed_seconds)
     return max(elapsed_seconds, elapsed_seconds / (progress_percent / 100.0))
 

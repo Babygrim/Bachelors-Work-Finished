@@ -10,6 +10,7 @@ import gc
 import importlib
 import multiprocessing
 import threading
+import traceback
 from queue import Empty
 
 _CONTEXT = multiprocessing.get_context("spawn")
@@ -28,9 +29,19 @@ class _JobProgress:
         self._queue.put((self._job_id, update))
 
 
+def _failure(error):
+    """A failed outcome: the message for the user and the worker-side traceback for the log."""
+    return False, {"error": str(error), "traceback": traceback.format_exc()}
+
+
 def _serve(tasks, progress, results):
-    for module in ("core.processing.restoration", "core.processing.upscaling"):
-        importlib.import_module(module)
+    try:
+        for module in ("core.processing.restoration", "core.processing.upscaling"):
+            importlib.import_module(module)
+    except Exception as error:
+        # Unpickling a job would fail the same way: report it as the next job's result (no job id).
+        results.put((None, *_failure(error)))
+        return
     parent = multiprocessing.parent_process()
     while True:
         try:
@@ -46,7 +57,7 @@ def _serve(tasks, progress, results):
         try:
             outcome = (True, function(image, _JobProgress(progress, job_id), *arguments))
         except Exception as error:
-            outcome = (False, str(error))
+            outcome = _failure(error)
         image = None
         results.put((job_id, *outcome))
         outcome = None
@@ -122,7 +133,10 @@ class ImageWorker:
             return latest
 
     def result(self, job_id, timeout):
-        """(succeeded, value) once the job is done, None while it runs; raises if the worker died."""
+        """(succeeded, value) once the job is done, None while it runs; raises if the worker died.
+
+        A failure's value is {"error": message, "traceback": worker traceback}.
+        """
         queue = self._queues[2]
         while True:
             try:
@@ -136,5 +150,6 @@ class ImageWorker:
                     raise RuntimeError(
                         f"Image process exited with code {self._process.exitcode} without a result."
                     ) from None
-            if finished_id == job_id:
+            # No id: the worker could not import the processing modules.
+            if finished_id == job_id or finished_id is None:
                 return succeeded, value

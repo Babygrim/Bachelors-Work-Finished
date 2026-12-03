@@ -241,6 +241,14 @@ export function bindVideoControls({
     const factor = Number($('#video-realtime-resolution').value);
     await runAction('set_video_realtime_options', factor, event.target.value);
   });
+  $('#video-realtime-format').addEventListener('change', async (event) => {
+    await runAction(
+      'set_video_realtime_options',
+      Number($('#video-realtime-resolution').value),
+      $('#video-realtime-mode').value,
+      event.target.value,
+    );
+  });
   $('#video-output-resolution').addEventListener('change', (event) => {
     setSetting('factor', Number(event.target.value));
   });

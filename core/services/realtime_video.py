@@ -46,6 +46,17 @@ def _sharpen_edges(image):
     return cv2.add(pixels, boost, dtype=cv2.CV_8U)
 
 
+# How upscaled frames reach the interface over the multipart stream and the frame cache:
+# (OpenCV extension, encoder parameters, MIME type). JPEG 85 is the default size/fidelity trade-off;
+# PNG is lossless but several times larger and slower to encode.
+FRAME_FORMATS = {
+    "jpeg85": (".jpg", [cv2.IMWRITE_JPEG_QUALITY, 85], "image/jpeg"),
+    "jpeg95": (".jpg", [cv2.IMWRITE_JPEG_QUALITY, 95], "image/jpeg"),
+    "png": (".png", [cv2.IMWRITE_PNG_COMPRESSION, 1], "image/png"),
+}
+DEFAULT_FRAME_FORMAT = "jpeg85"
+
+
 class RealTimeVideoProcessor:
     def __init__(
         self,
@@ -55,6 +66,7 @@ class RealTimeVideoProcessor:
         mode="fast",
         output_size=None,
         ffmpeg_path=None,
+        frame_format=DEFAULT_FRAME_FORMAT,
     ):
         self.path = Path(path)
         self.model = model
@@ -62,11 +74,14 @@ class RealTimeVideoProcessor:
         self.mode = mode
         self.output_size = output_size
         self.ffmpeg_path = ffmpeg_path
+        if frame_format not in FRAME_FORMATS:
+            raise ValueError(f"Unknown preview frame format: {frame_format}")
+        self.frame_format = frame_format
         self._condition = threading.Condition()
         self._amf_pipeline_lock = threading.Lock()
         self._amf_pipeline = None
         self._h264_stream = None
-        self._latest_jpeg = None
+        self._latest_encoded = None
         self._latest_nv12 = None
         self._sequence = 0
         self._running = False
@@ -74,7 +89,7 @@ class RealTimeVideoProcessor:
         self._pause_event = threading.Event()
         self._thread = None
         self._error = None
-        self._cache = _shared_cache(self.path, model, scale, output_size)
+        self._cache = _shared_cache(self.path, model, scale, output_size, frame_format)
         self._seek_position = None
         self._cache_hits = 0
         self._cache_misses = 0
@@ -119,17 +134,15 @@ class RealTimeVideoProcessor:
     @property
     def latest_frame(self):
         with self._condition:
-            encoded = self._latest_jpeg
+            encoded = self._latest_encoded
             frame = self._latest_nv12
         if encoded is not None or frame is None:
             return encoded
-        bgr = cv2.cvtColor(frame, cv2.COLOR_YUV2BGR_NV12)
-        success, encoded_image = cv2.imencode(
-            ".jpg",
-            bgr,
-            [cv2.IMWRITE_JPEG_QUALITY, 85],
-        )
-        return encoded_image.tobytes() if success else None
+        return self._encode_frame(cv2.cvtColor(frame, cv2.COLOR_YUV2BGR_NV12))
+
+    @property
+    def frame_content_type(self):
+        return FRAME_FORMATS[self.frame_format][2]
 
     @property
     def stream_revision(self):
@@ -145,7 +158,7 @@ class RealTimeVideoProcessor:
         if paused:
             self._pause_event.set()
             with self._condition:
-                if self._latest_jpeg is not None:
+                if self._latest_encoded is not None:
                     self._loading = False
         else:
             self._pause_event.clear()
@@ -260,7 +273,7 @@ class RealTimeVideoProcessor:
         self._stream_revision = 0
         self._stream_offset = self._position
         self._h264_stream = None
-        self._latest_jpeg = None
+        self._latest_encoded = None
         self._latest_nv12 = None
         self._running = True
         self._thread = threading.Thread(
@@ -296,7 +309,7 @@ class RealTimeVideoProcessor:
                 if remaining <= 0:
                     break
                 self._condition.wait(remaining)
-            return self._sequence, self._latest_jpeg
+            return self._sequence, self._latest_encoded
 
     def _run(self, position):
         capture = cv2.VideoCapture(str(self.path))
@@ -344,7 +357,7 @@ class RealTimeVideoProcessor:
                 encoded = future.result()
                 if encoded is not None:
                     self._cache_frame(index, encoded)
-                    self._publish_jpeg(encoded, index, fps)
+                    self._publish_frame(encoded, index, fps)
 
             while not self._stop_event.is_set():
                 with self._condition:
@@ -371,20 +384,20 @@ class RealTimeVideoProcessor:
                         complete(inflight)
                         inflight = None
                     self._cache_hits += 1
-                    self._publish_jpeg(cached, frame_index, fps)
+                    self._publish_frame(cached, frame_index, fps)
                 else:
                     self._cache_misses += 1
                     output = self._process_frame(frame, upscaler, self.output_size)
                     if encoder_pool is None:
-                        encoded = self._encode_jpeg(output)
+                        encoded = self._encode_frame(output)
                         if encoded is None:
                             frame_index += 1
                             continue
                         self._cache_frame(frame_index, encoded)
-                        self._publish_jpeg(encoded, frame_index, fps)
+                        self._publish_frame(encoded, frame_index, fps)
                     else:
                         previous = inflight
-                        inflight = (frame_index, encoder_pool.submit(self._encode_jpeg, output))
+                        inflight = (frame_index, encoder_pool.submit(self._encode_frame, output))
                         if previous:
                             complete(previous)
                 frame_index += 1
@@ -440,18 +453,14 @@ class RealTimeVideoProcessor:
             details["error"] = self._error
         log_event("realtime_session_finished", **details)
 
-    @staticmethod
-    def _encode_jpeg(frame):
-        success, encoded_image = cv2.imencode(
-            ".jpg",
-            frame,
-            [cv2.IMWRITE_JPEG_QUALITY, 85],
-        )
+    def _encode_frame(self, frame):
+        extension, parameters, _ = FRAME_FORMATS[self.frame_format]
+        success, encoded_image = cv2.imencode(extension, frame, parameters)
         return encoded_image.tobytes() if success else None
 
-    def _publish_jpeg(self, encoded, frame_index, fps):
+    def _publish_frame(self, encoded, frame_index, fps):
         with self._condition:
-            self._latest_jpeg = encoded
+            self._latest_encoded = encoded
             self._latest_nv12 = None
             if self._loading:
                 self._loading_stage = "Preparing first preview frame"
@@ -630,7 +639,7 @@ class RealTimeVideoProcessor:
     def _publish_amf_frame(self, frame, frame_index, fps, h264_stream, frame_started):
         h264_stream.send_frame(frame)
         with self._condition:
-            self._latest_jpeg = None
+            self._latest_encoded = None
             self._latest_nv12 = frame
             if self._loading:
                 self._startup_buffer_frames_sent += 1

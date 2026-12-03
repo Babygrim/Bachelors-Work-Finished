@@ -1,0 +1,110 @@
+% Appendix sheets in the style of the bachelor's thesis: a centred title page per appendix and
+% drawings inside a frame with the NULP title block (ЄСКД form 1, scaled to the text width).
+\usepackage[export]{adjustbox}
+
+% Title-block fields.
+\newcommand{\stampwork}{Магістерська кваліфікаційна робота}
+\newcommand{\stampauthor}{Стецьків\\Б.-С.Ю.}
+\newcommand{\stampsupervisor}{Лагун А.Е.}
+\newcommand{\stamphead}{Марікуца У.Б.}
+\newcommand{\stamporg}{НУ<<ЛП>>,ІКНІ,\\каф.СВР,гр.КНКН-21}
+
+% \appendixcover[ДОДАТКИ]{А}{Тексти програмних модулів}: a page with the appendix letter centred
+% vertically (optionally with «ДОДАТКИ» above it); counters and the ЗМІСТ entry as \appendixpart.
+\newcommand{\appendixcover}[3][]{%
+ \clearpage\stepcounter{totalappendices}\renewcommand{\thechapter}{#2}%
+ \setcounter{figure}{0}\setcounter{table}{0}\setcounter{section}{0}%
+ \phantomsection\addcontentsline{toc}{chapter}{Додаток #2. #3}%
+ \null\vfill
+ {\centering\bfseries\ifblank{#1}{}{#1\par}Додаток #2\par}%
+ \vfill\null\clearpage}
+
+% Code fragment rendered by Thesis/code/render_code.py (300 dpi, shrunk to the text width if wider).
+\newcommand{\codeimage}[1]{%
+ \par\vspace{2mm}\noindent\includegraphics[max width=\linewidth]{images/code/#1.png}\par\vspace{3mm}}
+
+% Result panels for stamped sheets: a 2×2 grid or a row of three, labels under each image.
+\newcommand{\resultpanel}[3]{%
+ \begin{minipage}[t]{#1}\centering
+ \includegraphics[width=\linewidth]{images/experiments/#2.png}\par\vspace{1.5mm}
+ {\small #3\par}\end{minipage}}
+\newcommand{\resultgrid}[9]{% #1 is unused (columns); four image/label pairs follow
+ \begin{tabular}{@{}c@{\hspace{6mm}}c@{}}
+ \resultpanel{76mm}{#2}{#3} & \resultpanel{76mm}{#4}{#5} \\[6mm]
+ \resultpanel{76mm}{#6}{#7} & \resultpanel{76mm}{#8}{#9}
+ \end{tabular}}
+\newcommand{\resultrow}[6]{%
+ \begin{tabular}{@{}c@{\hspace{4mm}}c@{\hspace{4mm}}c@{}}
+ \resultpanel{50mm}{#1}{#2} & \resultpanel{50mm}{#3}{#4} & \resultpanel{50mm}{#5}{#6}
+ \end{tabular}}
+
+\newlength{\stampframeh}
+\newsavebox{\stampcontent}
+\tikzset{
+ stampthick/.style={line width=0.6mm},
+ stampthin/.style={line width=0.25mm},
+ stampcell/.style={font=\fontsize{8}{9.4}\selectfont,align=center,inner sep=0.5pt},
+}
+
+% \stampsheet[heading above the frame]{drawing title}{content}: one page with the frame filling the
+% text area, the title block at its bottom and the content scaled into the space above it.
+\newcommand{\stampsheet}[3][]{%
+ \clearpage
+ \ifblank{#1}{\setlength{\stampframeh}{\dimexpr\textheight-1mm\relax}}{%
+  {\centering\bfseries #1\par}\vspace{2mm}%
+  \setlength{\stampframeh}{\dimexpr\textheight-1mm-2mm-\baselineskip\relax}}%
+ \pgfmathsetmacro{\stampH}{\stampframeh/1mm}%
+ \pgfmathsetmacro{\stampArea}{\stampH-50.5-8}%
+ % Small schematics are enlarged to fill the frame (as on the bachelor's sheets), large ones shrunk.
+ \sbox{\stampcontent}{\adjustbox{min width=140mm,max width=160mm,max totalheight=\stampArea mm}{#3}}%
+ \noindent\makebox[\linewidth][c]{\begin{tikzpicture}[x=1mm,y=1mm,line cap=rect,line join=miter]
+  \draw[stampthick] (0,0) rectangle (170,\stampH);
+  \node at (85,{50.5+(\stampH-50.5)/2}) {\usebox{\stampcontent}};
+  \begin{scope}[x=0.9189mm,y=0.9189mm]
+   % Grid: thick section lines and thin inner lines, as on the bachelor's sheets.
+   \draw[stampthick] (0,55) -- (185,55);
+   \draw[stampthick] (65,0) -- (65,55);
+   \foreach \x in {7,17,40,55} \draw[stampthick] (\x,35) -- (\x,55);
+   \foreach \x in {40,55} \draw[stampthick] (\x,0) -- (\x,35);
+   \draw[stampthick] (17,0) -- (17,35);
+   \foreach \y in {50,45} \draw[stampthin] (0,\y) -- (65,\y);
+   \draw[stampthick] (0,40) -- (65,40);
+   \draw[stampthick] (0,35) -- (65,35);
+   \foreach \y in {27,19,13,7} \draw[stampthin] (0,\y) -- (65,\y);
+   % Right part.
+   \draw[stampthick] (65,40) -- (185,40);
+   \draw[stampthick] (65,15) -- (185,15);
+   \draw[stampthick] (135,0) -- (135,40);
+   \draw[stampthick] (135,35) -- (185,35);
+   \draw[stampthick] (150,20) -- (150,40);
+   \draw[stampthick] (167,20) -- (167,40);
+   \draw[stampthin] (140,20) -- (140,35);
+   \draw[stampthin] (145,20) -- (145,35);
+   \draw[stampthick] (135,20) -- (185,20);
+   \draw[stampthick] (155,15) -- (155,20);
+   % Labels.
+   \node[stampcell,font=\fontsize{7}{8}\selectfont] at (3.5,37.5) {Змн.};
+   \node[stampcell,font=\fontsize{7}{8}\selectfont] at (12,37.5) {Арк.};
+   \node[stampcell,font=\fontsize{7}{8}\selectfont] at (28.5,37.5) {№докум.};
+   \node[stampcell,font=\fontsize{7}{8}\selectfont] at (47.5,37.5) {Підпис};
+   \node[stampcell,font=\fontsize{7}{8}\selectfont] at (60,37.5) {Дата};
+   \node[stampcell,anchor=west] at (0.8,31) {Розроб.};
+   \node[stampcell,text width=21mm] at (28.5,31) {\stampauthor};
+   \node[stampcell,anchor=west] at (0.8,23) {Керівник};
+   \node[stampcell,text width=21mm] at (28.5,23) {\stampsupervisor};
+   \node[stampcell,anchor=west] at (0.8,16) {Консульт.};
+   \node[stampcell,anchor=west] at (0.8,10) {Н.Контр.};
+   \node[stampcell,anchor=west] at (0.8,3.5) {Зав.каф.};
+   \node[stampcell,text width=21mm] at (28.5,3.5) {\stamphead};
+   \node[font=\fontsize{13}{15}\selectfont] at (125,47.5) {\stampwork};
+   \node[stampcell,font=\fontsize{11}{13}\selectfont,text width=60mm] at (100,27.5) {#2};
+   \node[stampcell] at (142.5,37.5) {Літ.};
+   \node[stampcell] at (158.5,37.5) {Маса};
+   \node[stampcell] at (176,37.5) {Масштаб};
+   \node[stampcell] at (142.5,27.5) {н};
+   \node[stampcell] at (145,17.5) {Аркуш 1};
+   \node[stampcell] at (170,17.5) {Аркушів 1};
+   \node[stampcell,font=\fontsize{9}{11}\selectfont] at (160,7.5) {\stamporg};
+  \end{scope}
+ \end{tikzpicture}}
+ \clearpage}

@@ -11,7 +11,8 @@
 \newfontfamily\englishfont[Ligatures=TeX]{Times New Roman}
 \setmonofont[Scale=0.85]{Consolas}
 \usepackage{setspace}
-\onehalfspacing
+% Word-style 1.5 spacing at 14 pt (about 24 pt leading): no more than 30 lines per page.
+\setstretch{1.43}
 \usepackage{indentfirst}
 \setlength{\parindent}{1.25cm}
 \setlength{\parskip}{0pt}
@@ -20,12 +21,48 @@
 \setmathfont{TeX Gyre Termes Math}
 \usepackage{enumitem,float,xcolor}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.multipart,fit,calc,backgrounds}
+% Body text is stretched to 1.43; node text in diagrams stays single-spaced and unhyphenated.
+\AtBeginEnvironment{tikzpicture}{\setstretch{1}\hyphenpenalty=10000\exhyphenpenalty=10000}
+% Shared diagram vocabulary, so schemes in all chapters look alike in print.
+\definecolor{dgfill}{HTML}{EEF3FA}
+\definecolor{dgline}{HTML}{3A3A38}
+\definecolor{dgaccent}{HTML}{2A78D6}
+\tikzset{
+ dg/.style={font=\small,line width=0.6pt,draw=dgline,>={Latex[length=2.2mm]}},
+ block/.style={draw=dgline,fill=dgfill,rounded corners=2pt,align=center,
+  minimum height=10mm,inner sep=4pt,text width=#1},
+ block/.default=3.2cm,
+ plain/.style={draw=dgline,fill=white,align=center,minimum height=9mm,inner sep=4pt,text width=#1},
+ plain/.default=3.2cm,
+ terminal/.style={draw=dgline,fill=white,rounded corners=4.5mm,align=center,
+  minimum height=9mm,minimum width=2.6cm,inner sep=3pt},
+ decision/.style={draw=dgline,fill=white,diamond,aspect=2.2,align=center,inner sep=1.5pt,text width=#1},
+ decision/.default=2.6cm,
+ data/.style={draw=dgline,fill=white,trapezium,trapezium left angle=72,trapezium right angle=108,
+  align=center,minimum height=9mm,inner sep=3pt,text width=#1},
+ data/.default=2.8cm,
+ usecase/.style={draw=dgline,fill=dgfill,ellipse,align=center,inner xsep=-1pt,inner ysep=1pt,
+  minimum height=11mm},
+ group/.style={draw=dgline!70,dashed,rounded corners=3pt,inner sep=3.5mm},
+ grouplabel/.style={font=\footnotesize\itshape,text=dgline!85,fill=white,inner sep=1pt},
+ flow/.style={->,draw=dgline},
+ flowlabel/.style={font=\footnotesize,fill=white,inner sep=1pt},
+ accent/.style={draw=dgaccent,line width=1pt},
+ pics/actor/.style={code={
+  \draw[dgline,line width=0.7pt] (0,0.62) circle (0.17)
+   (0,0.45) -- (0,0.05) (-0.3,0.32) -- (0.3,0.32)
+   (0,0.05) -- (-0.22,-0.35) (0,0.05) -- (0.22,-0.35);
+  \node[font=\small,below,align=center] at (0,-0.38) {#1};}},
+}
+\usepackage{listings}
 \usepackage{forest}
 \usepackage{titlesec,tocloft,fancyhdr,etoolbox,lastpage,totcount}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{xurl}
-\usepackage[unicode,hidelinks]{hyperref}
+\usepackage[unicode]{hyperref}
+% Web addresses are visible, clickable links; internal references stay black.
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,filecolor=black,urlcolor=blue}
 \hypersetup{
  pdftitle={Дослідження методів та розробка програмного забезпечення для підвищення роздільної здатності відео в реальному часі},
  pdfsubject={Магістерська кваліфікаційна робота}
@@ -36,8 +73,8 @@
  \renewcommand{\contentsname}{ЗМІСТ}%
  \renewcommand{\figurename}{Рис.}%
  \renewcommand{\tablename}{Таблиця}}
-\captionsetup[figure]{labelsep=period,justification=centering,font=normalsize}
-\DeclareCaptionFormat{thesistable}{\itshape\raggedleft#1\par\centering#3\par}
+\captionsetup[figure]{labelsep=period,justification=centering,font={normalsize,it}}
+\DeclareCaptionFormat{thesistable}{\raggedleft#1\par\centering\bfseries#3\par}
 \captionsetup[table]{format=thesistable,labelsep=none,font=normalsize,singlelinecheck=false}
 \setlength{\arrayrulewidth}{0.5pt}
 \renewcommand{\arraystretch}{1.12}
@@ -47,29 +84,32 @@
 \newtotcounter{totalfigures}
 \newtotcounter{totaltables}
 \newtotcounter{totalreferences}
+\newtotcounter{totalappendices}
 \AtBeginEnvironment{figure}{\stepcounter{totalfigures}}
 \AtBeginEnvironment{table}{\stepcounter{totaltables}\singlespacing}
 \AtBeginEnvironment{longtable}{\stepcounter{totaltables}\singlespacing}
 \pretocmd{\bibitem}{\stepcounter{totalreferences}}{}{}
 \newcommand{\thesisstats}{\pageref*{LastPage}~с., \total{totalfigures}~рис.,
- \total{totaltables}~табл., \total{totalreferences}~джерел, 3~додатки}
+ \total{totaltables}~табл., \total{totalreferences}~джерел, \total{totalappendices}~дод.}
 \newcommand{\unnumberedpart}[1]{%
  \clearpage\phantomsection\addcontentsline{toc}{chapter}{#1}
  {\centering\bfseries #1\par}\vspace{\baselineskip}}
+% Front matter before ЗМІСТ: same heading, no ЗМІСТ entry (ЗМІСТ starts from ВСТУП).
+\newcommand{\frontpart}[1]{%
+ \clearpage{\centering\bfseries #1\par}\vspace{\baselineskip}}
 \newcommand{\rozdil}[2]{%
  \clearpage\refstepcounter{chapter}\phantomsection
- \addcontentsline{toc}{chapter}{\protect\numberline{\thechapter}#1}
+ \addcontentsline{toc}{chapter}{РОЗДІЛ~\thechapter\quad\protect\MakeUppercase{#1}}
  {\centering\bfseries РОЗДІЛ~\thechapter\par}
  \vspace{0.5\baselineskip}
  {\centering\bfseries\MakeUppercase{#2}\par}\vspace{\baselineskip}}
 \titleformat{\chapter}[block]{\centering\bfseries}{РОЗДІЛ~\thechapter}{0.5em}{}
 \titleformat{\section}[block]{\normalfont\bfseries}{\thesection.}{0.5em}{}
-\titlespacing*{\section}{\parindent}{1\baselineskip}{0.5\baselineskip}
+% Unstarred \titlespacing: the first paragraph after a heading keeps its indent.
+\titlespacing{\section}{\parindent}{1\baselineskip}{0.5\baselineskip}
 \titleformat{\subsection}[block]{\normalfont\bfseries}{\thesubsection.}{0.5em}{}
-\titlespacing*{\subsection}{\parindent}{0.75\baselineskip}{0.4\baselineskip}
-\newcommand{\visnovkyrozdilu}[1]{%
- \section*{Висновки до розділу~#1}
- \phantomsection\addcontentsline{toc}{section}{Висновки до розділу~#1}}
+\titlespacing{\subsection}{\parindent}{0.75\baselineskip}{0.4\baselineskip}
+\newcommand{\visnovkyrozdilu}[1]{\section{Висновки до розділу~#1}}
 \renewcommand{\cftchapfont}{\bfseries}
 \setlength{\cftbeforechapskip}{5pt}
 \setlength{\cftchapnumwidth}{1.0cm}
@@ -81,14 +121,12 @@
 \setlength{\cftaftertoctitleskip}{\baselineskip}
 \setcounter{tocdepth}{1}
 \renewcommand{\bibsection}{\unnumberedpart{СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ}}
-\setlength{\bibsep}{0.4\baselineskip}
+\setlength{\bibsep}{0pt}
 \AtBeginEnvironment{thebibliography}{\interlinepenalty=10000}
-\renewcommand{\bibfont}{\normalfont\small}
-\newcommand{\codescreenshot}[1]{%
- \par\vspace{2mm}\noindent
- \includegraphics[width=\linewidth]{images/code/#1.png}\par\vspace{2mm}}
+\renewcommand{\bibfont}{\normalfont\normalsize}
 \newcommand{\appendixpart}[2]{%
- \clearpage\renewcommand{\thechapter}{#1}\setcounter{figure}{0}\setcounter{table}{0}
+ \clearpage\stepcounter{totalappendices}\renewcommand{\thechapter}{#1}%
+ \setcounter{figure}{0}\setcounter{table}{0}\setcounter{section}{0}\setcounter{lstlisting}{0}
  \phantomsection\addcontentsline{toc}{chapter}{Додаток #1. #2}
  {\centering Додаток #1\par\bfseries#2\par}\vspace{\baselineskip}}
 \newcommand{\experimentfigure}[4][htbp]{%
@@ -97,13 +135,30 @@
  \caption{#3}\label{#4}\end{figure}}
 \newcommand{\comparisonpanel}[3][7.5cm]{%
  \includegraphics[width=#1]{images/experiments/#2}\par
- \vspace{1mm}{\small\singlespacing #3\par}\vspace{2mm}}
+ \vspace{1mm}{\small\itshape\singlespacing #3\par}\vspace{2mm}}
 \renewcommand{\topfraction}{0.9}
 \renewcommand{\bottomfraction}{0.8}
 \renewcommand{\textfraction}{0.07}
 \renewcommand{\floatpagefraction}{0.65}
 \setlist{itemsep=0pt,parsep=0pt,topsep=0.4\baselineskip}
-\setlength{\emergencystretch}{2em}
+% List items start from the paragraph indent and wrap to the left margin, as in Word.
+\setlist[itemize,enumerate]{labelindent=\parindent,leftmargin=0pt,itemindent=*,align=left,
+ listparindent=\parindent}
+\setlength{\emergencystretch}{3em}
 \clubpenalty=10000
 \widowpenalty=10000
 \raggedbottom
+% Program texts in appendices: monospaced, single spacing, numbered lines.
+\renewcommand{\lstlistingname}{Лістинг}
+\AtBeginDocument{\counterwithin{lstlisting}{chapter}}
+\lstdefinestyle{thesis}{
+ language=Python, basicstyle=\ttfamily\footnotesize\singlespacing,
+ keywordstyle=\bfseries, commentstyle=\itshape,
+ numbers=left, numberstyle=\tiny, numbersep=6pt, xleftmargin=1.5em,
+ breaklines=true, breakatwhitespace=true, showstringspaces=false,
+ columns=fullflexible, keepspaces=true, tabsize=4, frame=lines,
+ extendedchars=true, upquote=true, captionpos=t}
+\lstset{style=thesis}
+\captionsetup[lstlisting]{format=thesistable,labelsep=none,font=normalsize,singlelinecheck=false}
+% Drawing frame with the NULP title block for appendix sheets (see stamp.tex).
+\input{stamp}

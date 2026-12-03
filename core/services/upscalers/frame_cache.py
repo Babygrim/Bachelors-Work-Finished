@@ -50,7 +50,8 @@ _CACHE_REGISTRY = {}
 _CACHE_REGISTRY_LOCK = threading.Lock()
 
 
-def _shared_cache(path, model, scale, output_size):
-    key = (str(path.resolve()), model, int(scale), tuple(output_size or ()))
+def _shared_cache(path, model, scale, output_size, frame_format):
+    # Encoded bytes are cached, so each preview frame format keeps its own cache.
+    key = (str(path.resolve()), model, int(scale), tuple(output_size or ()), frame_format)
     with _CACHE_REGISTRY_LOCK:
         return _CACHE_REGISTRY.setdefault(key, _RealtimeFrameCache())

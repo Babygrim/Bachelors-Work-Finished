@@ -716,6 +716,11 @@ function syncControls(next) {
       || !realtimeOptions.length;
     realtimeMode.disabled = job.running || next.video.realtime_running
       || !compatibleModels.length;
+    // Only the frame-by-frame stream has a format; the AMF path always streams H.264.
+    const realtimeFormat = $('#video-realtime-format');
+    realtimeFormat.value = next.video.realtime_frame_format || 'jpeg85';
+    realtimeFormat.disabled = job.running || next.video.realtime_running
+      || next.video.realtime_transport === 'mse';
     $('#save-video-button').disabled = (
       job.running
       || next.video.realtime_running

@@ -3,6 +3,8 @@
 import uuid
 from PIL import Image
 
+from core.services.realtime_video import DEFAULT_FRAME_FORMAT
+
 
 def create_media_entry(
     media_module,
@@ -63,6 +65,7 @@ def create_media_entry(
         "realtime_url": None,
         "realtime_processor": None,
         "realtime_model": "",
+        "realtime_frame_format": DEFAULT_FRAME_FORMAT,
         "name": name,
         "extension": extension or "png",
         "settings": media_module._default_settings(),

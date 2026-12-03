@@ -1,42 +1,46 @@
-\unnumberedpart{ABSTRACT}
+\frontpart{ABSTRACT}
 
 \begin{english}
-Master's qualification thesis: \pageref*{LastPage} pages,
-\total{totalfigures} figures, \total{totaltables} tables,
-\total{totalreferences} references, 3 appendices.
+Master's thesis: \pageref*{LastPage}~pages, \total{totalfigures}~figures,
+\total{totaltables}~tables, \total{totalreferences}~references,
+\total{totalappendices}~appendices.
 
-\textbf{Research on Methods and Development of Software for
-Real-Time Video Super-Resolution.}
+Stetskiv B.-S.\,Y., Lahun A.\,E. Research on Methods and Development
+of Software for Real-Time Video Super-Resolution. --- Lviv Polytechnic
+National University, Lviv, 2026.
 
-This thesis studies video super-resolution on a personal computer.
-Methods for improving archival and educational recordings are
-examined with regard to image quality, processing speed and
-available memory.
+Extended abstract
 
-Classical interpolation and convolutional, adversarial, recurrent,
-transformer and diffusion methods are reviewed. Super-resolution,
-denoising and compression-artifact removal are treated as distinct
-tasks. Offline and interactive pipelines integrate pretrained models,
-DirectML and video-processing tools. The implementation discussion
-covers tiling, fixed tensor shapes, bounded queues, caching, failure
-handling and media synchronisation.
+The aim of this master's thesis is to develop local software that
+increases the resolution of video and restores its quality on an
+ordinary personal computer, both when exporting a complete file and
+during playback, at a pace close to that of the source.
 
-Experiments on an AMD Radeon RX 6700 XT cover image quality, noisy
-video frames, inference throughput, frame publication and complete
-video export. FFDNet Auto exceeds bilateral filtering by
-2.39--3.01~dB PSNR on controlled Gaussian noise. Strong temporal
-denoising exhibits ghosting at a scene cut. Compact FP16 achieves
-48.58~frames/s for isolated $640\times360\rightarrow1280\times720$
-upscaling, but only 25.53~frames/s during the first preview pass.
-The AMF backend delivers processed frames at approximately
-30~frames/s on a short controlled clip. This rate is measured
-at the service output, before display in the interface.
+The theoretical part examines why video loses quality, the methods for
+restoring it, from interpolation to convolutional, generative,
+recurrent, transformer and diffusion networks, and existing
+applications. It argues that, when the time per frame is limited,
+separate specialised models are a better choice than a single universal
+network.
 
-The practical outcome is a local editor accompanied by a reproducible
-experimental protocol. The results establish task-dependent algorithm
-choices and configurations suitable for processing at the source
-frame rate.
+In the practical part, a system analysis is carried out and an editor
+based on pywebview, ONNX Runtime with DirectML and FFmpeg is designed.
+The thesis describes splitting frames into tiles of a fixed shape, the
+decode--process--encode pipeline, caching of preview frames, and the
+problems met during development and how they were solved.
 
-\textbf{Keywords}: VIDEO, SUPER-RESOLUTION, REAL-TIME PROCESSING,
-DEEP LEARNING, DIRECTML, DENOISING, PSNR, SSIM.
+Experiments on an AMD Radeon RX 6700 XT showed that FFDNet outperforms
+bilateral filtering by 2.39--3.01~dB PSNR and FBCNN raises the PSNR of
+JPEG images by 2.33--2.59~dB. The Compact model (FP16) processed
+48.58~frames/s when upscaling $640\times360\rightarrow1280\times720$,
+but only 25.53~frames/s in the first preview pass; the AMF hardware
+scaler delivered about 30~frames/s.
+
+As a result, an image and video editor has been created that can be used
+to improve archival, educational and home recordings, and the thesis
+identifies which models and modes should be chosen depending on the
+source resolution and the speed requirements.
+
+Keywords: VIDEO SUPER-RESOLUTION, REAL-TIME PROCESSING, DEEP LEARNING,
+REAL-ESRGAN, DENOISING, ONNX RUNTIME, DIRECTML.
 \end{english}

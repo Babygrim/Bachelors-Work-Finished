@@ -131,11 +131,24 @@ class JobManager:
         """Mirror a worker progress update into the job state.
 
         Restore, denoise, upscale and faces each count from 0%, so the remaining time is
-        extrapolated from the current stage alone.
+        extrapolated from the current stage alone. Until the stage reports progress there is
+        nothing to extrapolate from, so the estimate fields are cleared (the UI then shows none).
         """
         percent = max(0, min(100, int(update.get("percent", 0))))
-        remaining = max(0, estimate_total_time(percent, stage_elapsed) - stage_elapsed)
-        estimated_total = elapsed + remaining
+        stage_total = estimate_total_time(percent, stage_elapsed)
+        estimate = dict.fromkeys(
+            ("estimated_total_time", "estimated_remaining_time",
+             "time_estimate_formatted", "time_remaining_formatted")
+        )
+        if stage_total is not None:
+            remaining = max(0, stage_total - stage_elapsed)
+            estimated_total = elapsed + remaining
+            estimate.update(
+                estimated_total_time=round(estimated_total, 1),
+                estimated_remaining_time=round(remaining, 1),
+                time_estimate_formatted=format_time_estimate(estimated_total),
+                time_remaining_formatted=format_time_estimate(remaining),
+            )
         with self.module._lock:
             if not self.module._job["running"]:
                 return
@@ -146,10 +159,7 @@ class JobManager:
                 unit=str(update.get("unit", "tile")),
                 progress=percent,
                 elapsed_time=round(elapsed, 1),
-                estimated_total_time=round(estimated_total, 1),
-                estimated_remaining_time=round(remaining, 1),
-                time_estimate_formatted=format_time_estimate(estimated_total),
-                time_remaining_formatted=format_time_estimate(remaining),
+                **estimate,
             )
 
     def _process_operation(self, function, image, arguments, cancel_event, log_details=None):
@@ -166,6 +176,7 @@ class JobManager:
         log_details = log_details or {}
         outcome = "interrupted"
         error_text = None
+        error_traceback = None
         log_event("image_operation_started", **log_details)
 
         try:
@@ -190,9 +201,13 @@ class JobManager:
                     continue
                 succeeded, result = finished
                 if not succeeded:
-                    raise RuntimeError(result)
+                    error_traceback = result["traceback"]
+                    raise RuntimeError(result["error"])
 
                 with self.module._lock:
+                    # Cancelled after the worker finished: discard the result like any other cancel.
+                    if cancel_event.is_set():
+                        return
                     current = self.module._current()
                     name = current["name"] if current else "image"
                     extension = current["extension"] if current else "png"
@@ -235,6 +250,8 @@ class JobManager:
             }
             if error_text:
                 finished["error"] = error_text
+            if error_traceback:
+                finished["traceback"] = error_traceback
             log_event("image_operation_finished", **finished)
 
             if outcome != "completed":

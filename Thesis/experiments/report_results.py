@@ -10,17 +10,34 @@ import statistics
 from pathlib import Path
 
 import cv2
-import matplotlib
 import numpy as np
 
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-
+import plot_figures
 from run_benchmarks import FIG, MODELS, OUT, ROOT, SEEDS, digest, quality, references
 
 
 def load(name: str) -> list[dict]:
     return json.loads((OUT / f"{name}.json").read_text(encoding="utf-8"))
+
+
+# Thesis-facing names for the method keys stored in the JSON results.
+DISPLAY = {
+    "Noisy": "Зашумлене",
+    "Bilateral Auto": "Білатеральний фільтр",
+    "FFDNet Auto": "FFDNet, авто σ",
+    "FFDNet Known": "FFDNet, відоме σ",
+    "light": "Часовий, слабкий",
+    "strong": "Часовий, сильний",
+    "JPEG": "JPEG (вхід)",
+    "FBCNN Auto": "FBCNN",
+    "Bicubic": "Бікубічна",
+    "Lanczos": "Ланцош",
+    "Compact FP16": "Compact, FP16",
+    "Compact FP32": "Compact, FP32",
+    "RRDB FP16": "RRDB, FP16",
+    "Compact GPU": "Compact, GPU",
+    "ESPCN CPU": "ESPCN, CPU",
+}
 
 
 def table(name: str, headers: list[str], rows: list[list[str]], columns: str) -> None:
@@ -31,7 +48,7 @@ def table(name: str, headers: list[str], rows: list[list[str]], columns: str) ->
         raise ValueError(f"Inconsistent row width in {name}")
     content = [r"\begin{tabular}{|" + "|".join(specs) + "|}", r"\hline",
                " & ".join(headers) + r" \\ \hline"]
-    content += [" & ".join(row) + r" \\ \hline" for row in rows]
+    content += [" & ".join(DISPLAY.get(cell, cell) for cell in row) + r" \\ \hline" for row in rows]
     content += [r"\end{tabular}"]
     (OUT / f"{name}_table.tex").write_text("\n".join(content) + "\n", encoding="utf-8")
 
@@ -169,7 +186,7 @@ def regenerate_comparisons() -> None:
 
 def main() -> None:
     FIG.mkdir(parents=True, exist_ok=True)
-    plt.rcParams.update({"font.family": "Times New Roman", "font.size": 12})
+    plot_figures.main()
     summary = {}
     noise = load("noise")
     rows = []
@@ -186,15 +203,6 @@ def main() -> None:
         str(sigma): means[sigma, "FFDNet Auto"] - means[sigma, "Bilateral Auto"]
         for sigma in (10, 25, 40)
     }
-    fig, ax = plt.subplots(figsize=(7.5, 4))
-    for method in ("Noisy", "Bilateral Auto", "FFDNet Auto", "FFDNet Known"):
-        ax.plot((10, 25, 40), [means[s, method] for s in (10, 25, 40)], "o-", label=method)
-    ax.set(xlabel="Заданий рівень шуму σ, градації", ylabel="Середній PSNR, дБ")
-    ax.legend(ncol=2, fontsize=10)
-    ax.grid(alpha=0.25)
-    fig.tight_layout()
-    fig.savefig(FIG / "noise_quality.png", dpi=180)
-    plt.close(fig)
 
     jpeg = load("jpeg")
     rows = []
@@ -225,18 +233,6 @@ def main() -> None:
     table("speed", ["Вхід", "Метод", "Сер., мс", r"$p_{95}$, мс", "Кадрів/с"],
           rows, "llrrr")
     summary["speed"] = speed_summary
-    fig, ax = plt.subplots(figsize=(8, 4.2))
-    for method in ("Compact FP16", "Compact FP32", "RRDB FP16"):
-        values = [r["fps"] for r in speed_summary if r["method"] == method]
-        ax.plot(["360p → 720p", "540p → 1080p", "720p → 1440p"], values, "o-", label=method)
-    ax.axhline(30, color="black", linestyle="--", label="Бюджет 30 кадрів/с")
-    ax.axhline(60, color="gray", linestyle=":", label="Бюджет 60 кадрів/с")
-    ax.set(ylabel="Пропускна здатність, кадрів/с", ylim=(0, 65))
-    ax.legend(fontsize=10, ncol=2)
-    ax.grid(alpha=0.2)
-    fig.tight_layout()
-    fig.savefig(FIG / "speed.png", dpi=180)
-    plt.close(fig)
 
     temporal = load("temporal")
     rows = []
@@ -268,42 +264,16 @@ def main() -> None:
         [
             {"controlled_compact": "Контрольний, Compact",
              "real_compact": "Реальний, Compact",
-             "real_restore_upscale": "Реальний, Restore + Compact"}[r["case"]],
+             "real_restore_upscale": "Реальний, відновлення + Compact"}[r["case"]],
             str(r["decoded_frames"]), number(r["seconds"], 3),
             number(r["decoded_frames"] / r["seconds"]),
             "так" if any(s["codec_type"] == "audio" for s in r["streams"]) else "немає у джерелі",
         ] for r in exports
     ], "p{5.3cm}rrrp{2.8cm}")
-    fig, ax = plt.subplots(figsize=(8, 4))
-    for r in preview:
-        if r["pass"] != 1:
-            continue
-        label = "AMF" if "AMF" in r["model"] else "ESPCN CPU" if "ESPCN" in r["model"] else "Compact GPU"
-        times = r["publication_events"]
-        ax.plot([v[1] for v in times], [v[0] for v in times], label=label)
-    ax.set(xlabel="Час від запуску, с", ylabel="Опублікований номер кадру")
-    ax.legend()
-    ax.grid(alpha=0.25)
-    fig.tight_layout()
-    fig.savefig(FIG / "publication.png", dpi=180)
-    plt.close(fig)
 
-    images = []
-    paths = [ROOT / "TEST_IMAGES" / "Wow Original_2025.05.23-12.57.mp4",
-             OUT / "real_compact.mp4", OUT / "real_restore_upscale.mp4"]
-    for path in paths:
-        capture = cv2.VideoCapture(str(path))
-        capture.set(cv2.CAP_PROP_POS_FRAMES, 30)
-        ok, image = capture.read()
-        capture.release()
-        if not ok:
-            raise RuntimeError(f"Cannot read comparison frame from {path}")
-        images.append(cv2.resize(image, (1280, 720), interpolation=cv2.INTER_CUBIC))
-    comparison = dict(zip(("source", "compact", "restore"), images, strict=True))
-    save_comparison("real_video", comparison)
-    save_comparison("real_crop", comparison, (480, 200, 320, 320))
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print("Generated 8 tables, 3 plots and 2 real-video comparisons from saved JSON.")
+    # The real-video figure compares against a genuine 720p rendition: stock_comparison.py.
+    print("Generated 8 tables and 3 plots from saved JSON.")
 
 
 if __name__ == "__main__":
