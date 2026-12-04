@@ -99,7 +99,8 @@
  \clearpage{\centering\bfseries #1\par}\vspace{\baselineskip}}
 \newcommand{\rozdil}[2]{%
  \clearpage\refstepcounter{chapter}\phantomsection
- \addcontentsline{toc}{chapter}{РОЗДІЛ~\thechapter\quad\protect\MakeUppercase{#1}}
+ % ЗМІСТ only: «РОЗДІЛ N.» in a fixed-width box (the heading on the page itself has no period).
+ \addcontentsline{toc}{chapter}{\protect\numberline{РОЗДІЛ~\thechapter.}\protect\MakeUppercase{#1}}
  {\centering\bfseries РОЗДІЛ~\thechapter\par}
  \vspace{0.5\baselineskip}
  {\centering\bfseries\MakeUppercase{#2}\par}\vspace{\baselineskip}}
@@ -112,7 +113,12 @@
 \newcommand{\visnovkyrozdilu}[1]{\section{Висновки до розділу~#1}}
 \renewcommand{\cftchapfont}{\bfseries}
 \setlength{\cftbeforechapskip}{5pt}
-\setlength{\cftchapnumwidth}{1.0cm}
+% Wide enough for «РОЗДІЛ 4.»: every chapter title starts at the same column.
+\setlength{\cftchapnumwidth}{2.8cm}
+% Ragged-right ЗМІСТ lines, so long titles are not stretched word by word.
+\makeatletter
+\renewcommand{\@tocrmarg}{2.55em plus 1fil}
+\makeatother
 \setlength{\cftsecindent}{1.0cm}
 \setlength{\cftsecnumwidth}{1.2cm}
 \renewcommand{\cfttoctitlefont}{\hfill\bfseries}
@@ -120,7 +126,7 @@
 \setlength{\cftbeforetoctitleskip}{0pt}
 \setlength{\cftaftertoctitleskip}{\baselineskip}
 \setcounter{tocdepth}{1}
-\renewcommand{\bibsection}{\unnumberedpart{СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ}}
+\renewcommand{\bibsection}{\unnumberedpart{ЛІТЕРАТУРА}}
 \setlength{\bibsep}{0pt}
 \AtBeginEnvironment{thebibliography}{\interlinepenalty=10000}
 \renewcommand{\bibfont}{\normalfont\normalsize}

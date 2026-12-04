@@ -1,10 +1,10 @@
 # Fdb version 4
-["xdvipdfmx"] 1796322631.59216 "main.xdv" "main.pdf" "main" 1796322634.23534 0
-  "main.xdv" 1796322630 1978632 7d247936577b49c996ed14f64e2fff90 "xelatex"
+["xdvipdfmx"] 1796383938.21288 "main.xdv" "main.pdf" "main" 1796383941.69097 0
+  "main.xdv" 1796383937 1782332 11806f6b5c0518ba602670b4daf99bdc "xelatex"
   (generated)
   "main.pdf"
   (rewritten before read)
-["xelatex"] 1796322621.64554 "main.tex" "main.xdv" "main" 1796322634.22286 0
+["xelatex"] 1796383922.45008 "main.tex" "main.xdv" "main" 1796383941.65354 0
   "c:/texlive/2026/texmf-dist/fonts/map/fontname/texfonts.map" 1796221349 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "c:/texlive/2026/texmf-dist/fonts/tfm/adobe/zapfding/pzdr.tfm" 1796224904 1528 7e12f4c0fcf5a072cebdcfbfc610f54c ""
   "c:/texlive/2026/texmf-dist/fonts/tfm/public/amsfonts/symbols/msam10.tfm" 1796220019 916 f87d7c45f9c908e672703b83b72241a3 ""
@@ -216,14 +216,14 @@
   "chapters/02_abstract_en.tex" 1796312964 2116 2b4704a39f53c115fdbf86c5a61167f6 ""
   "chapters/03_abbreviations.tex" 1796317200 3304 f2dbf8fd6a76d81657aeb26e160ff912 ""
   "chapters/03a_ai_disclosure.tex" 1796319217 3318 29db4b31e959d840336da9ac18bb4af5 ""
-  "chapters/04_intro.tex" 1796320793 7425 d729870148da0dc00445634b8c2eee16 ""
-  "chapters/05_ch1.tex" 1796320300 75763 37da18216b3aab562efdb5afa75d6575 ""
-  "chapters/06_ch2.tex" 1796319712 45837 de051d5b79cdf070e7f8ee90195af383 ""
-  "chapters/07_ch3.tex" 1796322516 57649 1cbf897cba4f55a6fc878641aa0b8d86 ""
-  "chapters/08_ch4.tex" 1796322610 35939 00b6b9b91d1eed31d377d99627ea20e9 ""
-  "chapters/09_conclusions.tex" 1796322537 5032 9c213bb0a1a970caf96b37299bec96cf ""
-  "chapters/10_references.tex" 1796320338 10258 b2eb3e7eb9976770aa4189c8b91010a5 ""
-  "chapters/11_appendix.tex" 1796319426 15842 89b58657bd6f29ac37f6835745f0801a ""
+  "chapters/04_intro.tex" 1796380071 10582 f4013e1813b6ceb24d48ed8c9e112f4d ""
+  "chapters/05_ch1.tex" 1796379032 70701 1d38be3a2419072b6440e55eafd7f246 ""
+  "chapters/06_ch2.tex" 1796380646 47995 17037cfdaf73ffdfd50307156b38599c ""
+  "chapters/07_ch3.tex" 1796380698 65951 1045e597845e3e0c801af6f05874c007 ""
+  "chapters/08_ch4.tex" 1796379092 35269 f665c37b8be02068a5d5acb32d844d68 ""
+  "chapters/09_conclusions.tex" 1796379116 5318 888c2a662a55bc957e9457b2fbbf4882 ""
+  "chapters/10_references.tex" 1796379141 9900 781f6725867fe7d7b4f21e29625b3f96 ""
+  "chapters/11_appendix.tex" 1796380701 6633 9df8adcd42605c784b5def1632c94564 ""
   "experiments/results/exports_table.tex" 1796221432 419 a0f2d96c0f830e7eceaf44755fb44c84 ""
   "experiments/results/jpeg_table.tex" 1796221432 386 5f15825977282622d4772b966d2e6c50 ""
   "experiments/results/noise_table.tex" 1796221432 857 dc6fb675f07ad294ef7a6491496af493 ""
@@ -231,8 +231,6 @@
   "experiments/results/speed_table.tex" 1796221432 1012 a53498f5ab2938c9a8483add363b0d97 ""
   "experiments/results/sr_table.tex" 1796221432 795 ea8850ee3534685b255cbb6bea80db8a ""
   "experiments/results/temporal_table.tex" 1796221432 1136 3011752385793334947683aef5229ab7 ""
-  "images/appendix/bkr_esrgan.jpg" 1796319407 253043 a720fad9394eef066c7a01d3b759f41e ""
-  "images/appendix/bkr_realesrgan.jpg" 1796319407 254146 f61ee2d9c0cc066a6b2bea35dce08cfc ""
   "images/code/even_grid.png" 1796319374 64861 0d38db795ae8da1b24a38938361aa394 ""
   "images/code/image_io.png" 1796319375 115537 5e7fdcedc2def1c7535f9be470398c14 ""
   "images/code/realtime_loop.png" 1796319375 83027 2c22377c8479982c3d8976eafb9b04cb ""
@@ -260,11 +258,11 @@
   "images/experiments/stock_restore.jpg" 1796319407 79477 3cbcaeeec6252aaea43668331d75f197 ""
   "images/ui/photo_restore.jpg" 1796319407 318008 ead8644aad02b2e8d2e2707a27f9e7e8 ""
   "images/ui/video_realtime.jpg" 1796319407 327355 923ed72a66ec2e8bd22450e08917d670 ""
-  "main.aux" 1796322630 38083 c9744ffe1ce986d6cc77c0bb8fd4a34f "xelatex"
-  "main.out" 1796322630 16775 b1ca6dc0a099ed8e0a61cc6297867eb2 "xelatex"
+  "main.aux" 1796383937 40090 423d97d9bf41de816c6ea2e1adc00cdb "xelatex"
+  "main.out" 1796383937 16247 cc5b39a717661b9bd032ada671f8dd5a "xelatex"
   "main.tex" 1796319218 657 20cd76caff8c5d94be1b95c4908c8de8 ""
-  "main.toc" 1796322630 8892 160dae3ae8277413169a5cfd5855f8eb "xelatex"
-  "preamble.tex" 1796321544 8587 35c93dc5a72b081eed91017545b18dd2 ""
+  "main.toc" 1796383937 9061 469745c1206ad1b6f58aa07d5da09da0 "xelatex"
+  "preamble.tex" 1796383790 8920 261db9c4635f223de31e5a182762ef53 ""
   "stamp.tex" 1796313971 5819 dfc5f20ccf4c08706c8a740f0086fc3d ""
   (generated)
   "main.aux"

@@ -1,0 +1,24 @@
+# Fdb version 4
+["pdflatex"] 1796383792.38108 "c:/Users/Bohdan-StepanStetski/Desktop/Magisters/Bachelors-Work-Finished/Thesis/preamble.tex" "preamble.pdf" "preamble" 1796383793.56971 2
+  "c:/Users/Bohdan-StepanStetski/Desktop/Magisters/Bachelors-Work-Finished/Thesis/preamble.tex" 1796383790 8920 261db9c4635f223de31e5a182762ef53 ""
+  "c:/texlive/2026/texmf-dist/fonts/map/fontname/texfonts.map" 1796221349 3524 cb3e574dea2d1052e39280babc910dc8 ""
+  "c:/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmr12.tfm" 1796220587 1288 655e228510b4c2a1abe905c368440826 ""
+  "c:/texlive/2026/texmf-dist/tex/generic/iftex/iftex.sty" 1796221819 8039 31911a815bb833009664f72e7ec9d950 ""
+  "c:/texlive/2026/texmf-dist/tex/generic/iftex/ifvtex.sty" 1796221819 1039 15fa83dabca2fa96c96d534ca49b43f5 ""
+  "c:/texlive/2026/texmf-dist/tex/latex/base/exscale.sty" 1796222192 2622 c8e1821f47cbe297ec723ed1c87284bb ""
+  "c:/texlive/2026/texmf-dist/tex/latex/extsizes/extreport.cls" 1796221181 23786 cbd79291aa0922c48a73753b97cabb5f ""
+  "c:/texlive/2026/texmf-dist/tex/latex/extsizes/size14.clo" 1796221181 6214 cc6d832fdd2fc5f4a20ee1a002f45d0f ""
+  "c:/texlive/2026/texmf-dist/tex/latex/fontspec/fontspec.sty" 1796221362 3780 7d1bbe8ee1fc87beadab5999d0471011 ""
+  "c:/texlive/2026/texmf-dist/tex/latex/geometry/geometry.sty" 1796221470 45432 a40f3ba386e8bbfa85a64306089b40a8 ""
+  "c:/texlive/2026/texmf-dist/tex/latex/graphics/keyval.sty" 1796221565 2671 50d0b16dcfca8c1d0a4654ba4cffe1db ""
+  "c:/texlive/2026/texmf-dist/web2c/texmf.cnf" 1796219919 43815 bcd8835056a2dfac260166a1c9541261 ""
+  "c:/texlive/2026/texmf-var/web2c/pdftex/pdflatex.fmt" 1796225099 3670610 fd76ed4051272e79ee08884ce723e4e6 ""
+  "c:/texlive/2026/texmf.cnf" 1796224936 713 e69b156964470283e0530f5060668171 ""
+  "preamble.aux" 1796383784 32 3985256e7290058c681f74d7a3565a19 "pdflatex"
+  "preamble.tex" 1796383790 8920 261db9c4635f223de31e5a182762ef53 ""
+  (generated)
+  "preamble.aux"
+  "preamble.fls"
+  "preamble.log"
+  "preamble.pdf"
+  (rewritten before read)
