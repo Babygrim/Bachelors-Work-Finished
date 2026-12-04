@@ -10,6 +10,7 @@ import torch
 
 from core.models.checkpoints import load_torch_model
 from core.models.onnx_io import INPUT_NAME, OUTPUT_NAME, wrap_with_image_io
+from core.models.onnx_runtime import INFERENCE_LOCK as _RUN_LOCK
 from core.models.weights import is_compact_model, max_rrdb_output_pixels
 from core.progress import report_progress
 
@@ -20,9 +21,6 @@ _POST_THREADS = 1
 _dml_worked = False
 # Upper bound for the equal-tile split of a frame (beyond it the square-tile fallback is used).
 _MAX_GRID_TILES = 64
-# Runs of two DirectML sessions at once (e.g. FBCNN restorer + upscaler on separate threads)
-# intermittently fail with 80004005 or crash the process, so all inference is serialized.
-_RUN_LOCK = threading.Lock()
 
 
 class _TileSlot:
@@ -205,7 +203,8 @@ class OnnxRealESRGANer:
         # uint8 BGR NHWC in/out: normalisation, channel order and quantisation run on the GPU.
         model_bytes = wrap_with_image_io(self._onnx_path)
         providers = ['DmlExecutionProvider', 'CPUExecutionProvider']
-        session = ort.InferenceSession(model_bytes, sess_options=sess_opts, providers=providers)
+        with _RUN_LOCK:
+            session = ort.InferenceSession(model_bytes, sess_options=sess_opts, providers=providers)
 
         global _dml_worked
         if session.get_providers()[0] == 'DmlExecutionProvider':

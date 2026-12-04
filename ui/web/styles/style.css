@@ -80,8 +80,35 @@ button { color: inherit; }
 .preview-image { position: absolute; z-index: 1; max-width: none; max-height: none; object-fit: fill; user-select: none; filter: drop-shadow(0 8px 22px rgba(0, 0, 0, .38)); animation: image-arrive .26s ease-out; }
 .video-player { position: absolute; z-index: 1; background: #090c0b; object-fit: contain; }
 .realtime-video { position: absolute; z-index: 1; object-fit: contain; user-select: none; }
-.stage:fullscreen { width: 100vw; height: 100vh; background: #090c0b; }
-.stage:fullscreen .realtime-video, .stage:fullscreen .video-player { max-width: 100vw; max-height: 100vh; }
+.stage:fullscreen { width: 100vw; height: 100vh; min-height: 0; padding: 0; border: 0; background: #000; }
+.stage:fullscreen::after { display: none; }
+.stage:fullscreen .realtime-video, .stage:fullscreen .video-player {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none;
+  max-height: none;
+  left: 0 !important;
+  top: 0 !important;
+  transform: none !important;
+  background: #000;
+}
+.stage:fullscreen .stage-info, .stage:fullscreen .crop-box { display: none; }
+.stage:fullscreen .video-toolbar, .stage:fullscreen .video-tools-bottom {
+  position: absolute;
+  z-index: 10;
+  left: 0;
+  right: 0;
+  margin: 0;
+  border: 0;
+  background: rgba(15, 19, 17, .85);
+}
+.stage:fullscreen .video-toolbar { bottom: 48px; }
+.stage:fullscreen .video-tools-bottom { bottom: 0; }
+.stage:fullscreen .video-size-button, .stage:fullscreen .video-zoom-control,
+.stage:fullscreen .trim-track { display: none; }
+.stage:fullscreen.fullscreen-idle, .stage:fullscreen.fullscreen-idle * { cursor: none !important; }
+.stage:fullscreen.fullscreen-idle .video-toolbar,
+.stage:fullscreen.fullscreen-idle .video-tools-bottom { opacity: 0; visibility: hidden; pointer-events: none; }
 @keyframes image-arrive { from { opacity: .65; transform: scale(.985); } to { opacity: 1; } }
 .empty-state { z-index: 1; display: flex; flex-direction: column; align-items: center; color: #b3bdb5; animation: fade-up .35s ease-out; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }

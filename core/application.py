@@ -14,6 +14,7 @@ _native_window = None
 class WebApp(MediaModule, VideoModule, OperationsModule, ModelManager, EffectsManager):
     def __init__(self):
         self._lock = threading.RLock()
+        self._video_fullscreen = False
         self._entries = []
         self._current_id = None
         self._pending_image_path = None
@@ -53,6 +54,18 @@ class WebApp(MediaModule, VideoModule, OperationsModule, ModelManager, EffectsMa
     @staticmethod
     def _get_native_window():
         return _native_window
+
+    def set_video_fullscreen(self, fullscreen):
+        if not isinstance(fullscreen, bool):
+            raise ValueError("Fullscreen state must be a boolean.")
+        with self._lock:
+            window = self._get_native_window()
+            if window is None:
+                raise RuntimeError("The application window is not ready.")
+            if fullscreen != self._video_fullscreen:
+                window.toggle_fullscreen()
+                self._video_fullscreen = fullscreen
+        return True
 
     def _current(self):
         return next((item for item in self._entries if item["id"] == self._current_id), None)

@@ -112,7 +112,7 @@ def predict_strength(images):
     import onnxruntime as ort
 
     from core.models.onnx_io import INPUT_NAME, branch_with_image_input
-    from core.models.onnx_realesrganer import _RUN_LOCK
+    from core.models.onnx_runtime import INFERENCE_LOCK
 
     path = restoration_model()
     crops = [crop for image in images for crop in _probe_crops(image)]
@@ -128,13 +128,14 @@ def predict_strength(images):
     if all(crop.shape[:2] == (crop_h, crop_w) for crop in crops):
         options.add_free_dimension_override_by_name("height", crop_h)
         options.add_free_dimension_override_by_name("width", crop_w)
-    session = ort.InferenceSession(
-        branch_with_image_input(model, predicted),
-        sess_options=options,
-        providers=["DmlExecutionProvider", "CPUExecutionProvider"],
-    )
+    model_bytes = branch_with_image_input(model, predicted)
     values = []
-    with _RUN_LOCK:
+    with INFERENCE_LOCK:
+        session = ort.InferenceSession(
+            model_bytes,
+            sess_options=options,
+            providers=["DmlExecutionProvider", "CPUExecutionProvider"],
+        )
         for crop in crops:
             output = session.run(None, {INPUT_NAME: np.ascontiguousarray(crop)[None]})[0]
             values.append(float(np.asarray(output).reshape(-1)[0]))

@@ -13,6 +13,7 @@
 % vertically (optionally with «ДОДАТКИ» above it); counters and the ЗМІСТ entry as \appendixpart.
 \newcommand{\appendixcover}[3][]{%
  \clearpage\stepcounter{totalappendices}\renewcommand{\thechapter}{#2}%
+ \setcounter{stampsheetno}{0}%
  \setcounter{figure}{0}\setcounter{table}{0}\setcounter{section}{0}%
  \phantomsection\addcontentsline{toc}{chapter}{Додаток #2. #3}%
  \null\vfill
@@ -38,6 +39,18 @@
  \resultpanel{50mm}{#1}{#2} & \resultpanel{50mm}{#3}{#4} & \resultpanel{50mm}{#5}{#6}
  \end{tabular}}
 
+% Sheet numbers restart in every appendix. Each sheet records its number in the .aux file, so the
+% last value read back is the appendix's sheet count (shown as «??» until the second LaTeX run).
+\newcounter{stampsheetno}
+\makeatletter
+\newcommand{\stamptotal}{%
+ \ifcsname stamptotal@\thechapter\endcsname\csname stamptotal@\thechapter\endcsname\else ??\fi}
+\newcommand{\stamprecordtotal}{%
+ \protected@write\@auxout{}{%
+  \string\expandafter\string\gdef\string\csname\space stamptotal@\thechapter\string\endcsname
+  {\the\value{stampsheetno}}}}
+\makeatother
+
 \newlength{\stampframeh}
 \newsavebox{\stampcontent}
 \tikzset{
@@ -49,7 +62,7 @@
 % \stampsheet[heading above the frame]{drawing title}{content}: one page with the frame filling the
 % text area, the title block at its bottom and the content scaled into the space above it.
 \newcommand{\stampsheet}[3][]{%
- \clearpage
+ \clearpage\stepcounter{stampsheetno}\stamprecordtotal
  \ifblank{#1}{\setlength{\stampframeh}{\dimexpr\textheight-1mm\relax}}{%
   {\centering\bfseries #1\par}\vspace{2mm}%
   \setlength{\stampframeh}{\dimexpr\textheight-1mm-2mm-\baselineskip\relax}}%
@@ -102,8 +115,8 @@
    \node[stampcell] at (158.5,37.5) {Маса};
    \node[stampcell] at (176,37.5) {Масштаб};
    \node[stampcell] at (142.5,27.5) {н};
-   \node[stampcell] at (145,17.5) {Аркуш 1};
-   \node[stampcell] at (170,17.5) {Аркушів 1};
+   \node[stampcell] at (145,17.5) {Аркуш \the\value{stampsheetno}};
+   \node[stampcell] at (170,17.5) {Аркушів \stamptotal};
    \node[stampcell,font=\fontsize{9}{11}\selectfont] at (160,7.5) {\stamporg};
   \end{scope}
  \end{tikzpicture}}

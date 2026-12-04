@@ -1,4 +1,5 @@
 import math
+import os
 import threading
 import time
 from collections import deque
@@ -30,7 +31,7 @@ __all__ = ["RealTimeVideoProcessor"]
 # Unsharp mask that ramps in between _SHARPEN_THRESHOLD and twice that local contrast, so noise and
 # faint compression block edges are not amplified. On JPEG-compressed photos resized 2x this kept
 # fidelity (PSNR) of the plain 0.15 unsharp mask while making the 8x8 block grid ~5 % less visible.
-_SHARPEN_AMOUNT = 0.25
+_SHARPEN_AMOUNT = 0.55
 _SHARPEN_THRESHOLD = 8.0
 
 
@@ -55,6 +56,15 @@ FRAME_FORMATS = {
     "png": (".png", [cv2.IMWRITE_PNG_COMPRESSION, 1], "image/png"),
 }
 DEFAULT_FRAME_FORMAT = "jpeg85"
+
+# Encoding a 1080p frame on the CPU takes ~30-40 ms as JPEG and ~150 ms as PNG, so a single encoder
+# thread capped non-AMF previews at ~25 / ~6 fps whatever the model speed. Frames are encoded on
+# several threads and published in order; PNG needs more of them to keep up.
+_ENCODER_THREADS = {"jpeg85": 2, "jpeg95": 2, "png": 4}
+
+
+def _encoder_threads(frame_format):
+    return max(1, min(_ENCODER_THREADS[frame_format], (os.cpu_count() or 2) // 2))
 
 
 class RealTimeVideoProcessor:
@@ -346,11 +356,11 @@ class RealTimeVideoProcessor:
             self._set_loading_stage("Upscaling first frame")
             frame_interval = 1.0 / fps
             next_frame_time = time.monotonic()
-            # GPU upscaling is fast enough that JPEG encoding of the large output would become
-            # the bottleneck, so it runs one frame behind on a worker thread.
-            if is_gpu_realtime_model(self.model):
-                encoder_pool = ThreadPoolExecutor(max_workers=1)
-            inflight = None
+            # Encoding runs on worker threads while the next frames are upscaled; results are
+            # published in frame order, up to `encoder_threads` frames behind.
+            encoder_threads = _encoder_threads(self.frame_format)
+            encoder_pool = ThreadPoolExecutor(max_workers=encoder_threads)
+            inflight = deque()
 
             def complete(item):
                 index, future = item
@@ -366,7 +376,7 @@ class RealTimeVideoProcessor:
                 if seek_position is not None:
                     frame_index = max(0, round(seek_position * fps))
                     capture.set(cv2.CAP_PROP_POS_FRAMES, frame_index)
-                    inflight = None
+                    inflight.clear()
                 if (
                     self._pause_event.is_set()
                     and seek_position is None
@@ -380,26 +390,20 @@ class RealTimeVideoProcessor:
                     break
                 cached = self._get_cached_frame(frame_index)
                 if cached is not None:
-                    if inflight:
-                        complete(inflight)
-                        inflight = None
+                    while inflight:
+                        complete(inflight.popleft())
                     self._cache_hits += 1
                     self._publish_frame(cached, frame_index, fps)
                 else:
                     self._cache_misses += 1
                     output = self._process_frame(frame, upscaler, self.output_size)
-                    if encoder_pool is None:
-                        encoded = self._encode_frame(output)
-                        if encoded is None:
-                            frame_index += 1
-                            continue
-                        self._cache_frame(frame_index, encoded)
-                        self._publish_frame(encoded, frame_index, fps)
-                    else:
-                        previous = inflight
-                        inflight = (frame_index, encoder_pool.submit(self._encode_frame, output))
-                        if previous:
-                            complete(previous)
+                    inflight.append((frame_index, encoder_pool.submit(self._encode_frame, output)))
+                    # Publish as soon as the oldest frame is ready, and block only when every
+                    # encoder thread is busy.
+                    while inflight and (
+                        len(inflight) > encoder_threads or inflight[0][1].done()
+                    ):
+                        complete(inflight.popleft())
                 frame_index += 1
                 next_frame_time += frame_interval
                 delay = next_frame_time - time.monotonic()
@@ -407,8 +411,8 @@ class RealTimeVideoProcessor:
                     self._stop_event.wait(delay)
                 else:
                     next_frame_time = time.monotonic()
-            if inflight and not self._stop_event.is_set():
-                complete(inflight)
+            while inflight and not self._stop_event.is_set():
+                complete(inflight.popleft())
         except Exception as error:
             if not self._stop_event.is_set():
                 with self._condition:

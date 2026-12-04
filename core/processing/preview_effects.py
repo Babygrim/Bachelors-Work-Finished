@@ -6,6 +6,7 @@ proxy with the same maths. The pointwise effects and the 3x3 sharpness filter ru
 ONNX graph on the GPU (DirectML); blur (variable radius) and a CPU fallback use OpenCV/numpy.
 """
 
+import math
 import threading
 
 import cv2
@@ -14,10 +15,13 @@ import onnx
 import onnxruntime as ort
 from onnx import TensorProto, helper, numpy_helper
 
+from core.models.onnx_runtime import INFERENCE_LOCK
 from core.services.app_logging import log_event
 
-_PARAMS = ("brightness", "color", "contrast", "sharpness", "invert")
+_PARAMS = ("brightness", "color", "contrast", "sharpness", "invert", "mean")
 _GRAY_WEIGHTS = np.array([0.299, 0.587, 0.114], dtype=np.float32)
+# The contrast mean is computed on the CPU from a strided sample of about this many pixels.
+_MEAN_SAMPLE_PIXELS = 64 * 1024
 
 
 def _build_effects_model():
@@ -47,9 +51,9 @@ def _build_effects_model():
     node("Mul", ["color_delta", "color"], ["color_scaled"])
     node("Add", ["gray", "color_scaled"], ["color_raw"])
     node("Clip", ["color_raw", "zero", "one"], ["colored"])
-    # Contrast: blend with the mean gray level
-    node("Conv", ["colored", "w_gray"], ["gray2"])
-    node("ReduceMean", ["gray2"], ["mean"], keepdims=1)
+    # Contrast: blend with the mean gray level. The mean is an input: a live DirectML session with
+    # a reduce op (ReduceMean/ReduceSum/GlobalAveragePool) crashes with an access violation on its
+    # next run once any other DirectML session in the process (e.g. a real-time upscaler) is freed.
     node("Sub", ["colored", "mean"], ["contrast_delta"])
     node("Mul", ["contrast_delta", "contrast"], ["contrast_scaled"])
     node("Add", ["mean", "contrast_scaled"], ["contrast_raw"])
@@ -126,11 +130,12 @@ class PreviewEffects:
             "invert": _scalar(1.0 if effects["Inversion"] else 0.0),
         }
         result = None
-        with self._lock:
+        mean = None if self._gpu_failed else _scalar(self._contrast_mean(rgb, params))
+        with self._lock, INFERENCE_LOCK:
             session = self._gpu_session()
             if session is not None:
                 try:
-                    result = session.run(None, {"frame": rgb[None], **params})[0][0]
+                    result = session.run(None, {"frame": rgb[None], **params, "mean": mean})[0][0]
                 except Exception as error:
                     self._gpu_failed = True
                     self._session = None
@@ -142,6 +147,22 @@ class PreviewEffects:
         if blur > 0:
             result = cv2.GaussianBlur(result, (0, 0), blur)
         return result
+
+    @staticmethod
+    def _contrast_mean(rgb, params):
+        """Mean gray level after brightness and colour, estimated from a strided pixel sample."""
+        height, width = rgb.shape[:2]
+        step = max(1, math.ceil(math.sqrt(height * width / _MEAN_SAMPLE_PIXELS)))
+        x = rgb[::step, ::step].astype(np.float32)
+        x *= params["brightness"][0] / 255
+        np.minimum(x, 1, out=x)
+        gray = (x @ _GRAY_WEIGHTS)[..., None]
+        x -= gray
+        x *= params["color"][0]
+        x += gray
+        np.minimum(x, 1, out=x)
+        np.maximum(x, 0, out=x)
+        return float((x @ _GRAY_WEIGHTS).mean())
 
     @staticmethod
     def _apply_cpu(rgb, params):

@@ -1,6 +1,6 @@
 # Fdb version 4
-["pdflatex"] 1796383792.38108 "c:/Users/Bohdan-StepanStetski/Desktop/Magisters/Bachelors-Work-Finished/Thesis/preamble.tex" "preamble.pdf" "preamble" 1796383793.56971 2
-  "c:/Users/Bohdan-StepanStetski/Desktop/Magisters/Bachelors-Work-Finished/Thesis/preamble.tex" 1796383790 8920 261db9c4635f223de31e5a182762ef53 ""
+["pdflatex"] 1796384864.7805 "c:/Users/Bohdan-StepanStetski/Desktop/Magisters/Bachelors-Work-Finished/Thesis/preamble.tex" "preamble.pdf" "preamble" 1796384865.50727 2
+  "c:/Users/Bohdan-StepanStetski/Desktop/Magisters/Bachelors-Work-Finished/Thesis/preamble.tex" 1796384863 9090 261db9c4635f223de31e5a182762ef53 ""
   "c:/texlive/2026/texmf-dist/fonts/map/fontname/texfonts.map" 1796221349 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "c:/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmr12.tfm" 1796220587 1288 655e228510b4c2a1abe905c368440826 ""
   "c:/texlive/2026/texmf-dist/tex/generic/iftex/iftex.sty" 1796221819 8039 31911a815bb833009664f72e7ec9d950 ""
@@ -14,8 +14,8 @@
   "c:/texlive/2026/texmf-dist/web2c/texmf.cnf" 1796219919 43815 bcd8835056a2dfac260166a1c9541261 ""
   "c:/texlive/2026/texmf-var/web2c/pdftex/pdflatex.fmt" 1796225099 3670610 fd76ed4051272e79ee08884ce723e4e6 ""
   "c:/texlive/2026/texmf.cnf" 1796224936 713 e69b156964470283e0530f5060668171 ""
-  "preamble.aux" 1796383784 32 3985256e7290058c681f74d7a3565a19 "pdflatex"
-  "preamble.tex" 1796383790 8920 261db9c4635f223de31e5a182762ef53 ""
+  "preamble.aux" 1796384856 32 3985256e7290058c681f74d7a3565a19 "pdflatex"
+  "preamble.tex" 1796384863 9090 261db9c4635f223de31e5a182762ef53 ""
   (generated)
   "preamble.aux"
   "preamble.fls"
