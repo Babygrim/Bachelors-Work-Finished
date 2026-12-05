@@ -2,69 +2,70 @@
 \xpg@aux {}{english}
 \xpg@aux {}{ukrainian}
 \contentsline {chapter}{ВСТУП}{11}{section*.1}%
-\contentsline {chapter}{РОЗДІЛ~1.\hskip 1em\relax \MakeUppercase {Характеристика об'єкта розробки, постановка задачі та аналіз літературних джерел}}{14}{section*.2}%
+\contentsline {chapter}{\numberline {РОЗДІЛ~1.}\MakeUppercase {Характеристика об'єкта розробки, постановка задачі та аналіз літературних джерел}}{14}{section*.2}%
 \contentsline {section}{\numberline {1.1}Характеристика об'єкта розробки та постановка задачі}{14}{section.1.1}%
-\contentsline {section}{\numberline {1.2}Спотворення відео та класичні методи покращення}{17}{section.1.2}%
-\contentsline {subsection}{\numberline {1.2.1}Основні види спотворень}{17}{subsection.1.2.1}%
-\contentsline {subsection}{\numberline {1.2.2}Інтерполяційні методи масштабування}{18}{subsection.1.2.2}%
-\contentsline {subsection}{\numberline {1.2.3}Класичні методи шумозаглушення та підвищення різкості}{19}{subsection.1.2.3}%
-\contentsline {section}{\numberline {1.3}Нейромережеві методи супер-резолюції}{19}{section.1.3}%
-\contentsline {subsection}{\numberline {1.3.1}Обчислювальна вартість згорткової мережі}{19}{subsection.1.3.1}%
-\contentsline {subsection}{\numberline {1.3.2}SRCNN, FSRCNN та ESPCN}{20}{subsection.1.3.2}%
-\contentsline {subsection}{\numberline {1.3.3}Залишкове навчання та EDSR}{21}{subsection.1.3.3}%
-\contentsline {subsection}{\numberline {1.3.4}SRGAN, ESRGAN і компроміс точності та сприйняття}{22}{subsection.1.3.4}%
-\contentsline {subsection}{\numberline {1.3.5}Real-ESRGAN, BSRGAN та компактні моделі}{22}{subsection.1.3.5}%
-\contentsline {section}{\numberline {1.4}Шумозаглушення, усунення артефактів стиснення та реставрація облич}{23}{section.1.4}%
-\contentsline {subsection}{\numberline {1.4.1}FFDNet і керований рівень шуму}{23}{subsection.1.4.1}%
-\contentsline {subsection}{\numberline {1.4.2}FBCNN і усунення JPEG-артефактів}{24}{subsection.1.4.2}%
-\contentsline {subsection}{\numberline {1.4.3}GFPGAN і межі генеративної реставрації}{25}{subsection.1.4.3}%
-\contentsline {section}{\numberline {1.5}Супер-резолюція відео та часова узгодженість}{25}{section.1.5}%
-\contentsline {subsection}{\numberline {1.5.1}Покадрові, віконні та рекурентні підходи}{25}{subsection.1.5.1}%
-\contentsline {subsection}{\numberline {1.5.2}Часове шумозаглушення з компенсацією руху}{26}{subsection.1.5.2}%
-\contentsline {subsection}{\numberline {1.5.3}Трансформерні, дифузійні та ефективні моделі}{28}{subsection.1.5.3}%
-\contentsline {section}{\numberline {1.6}Метрики якості та швидкодії}{29}{section.1.6}%
-\contentsline {subsection}{\numberline {1.6.1}PSNR і SSIM}{29}{subsection.1.6.1}%
-\contentsline {subsection}{\numberline {1.6.2}Швидкодія та поняття реального часу}{29}{subsection.1.6.2}%
-\contentsline {subsection}{\numberline {1.6.3}Оцінювання часової стабільності}{30}{subsection.1.6.3}%
-\contentsline {section}{\numberline {1.7}Огляд програм-аналогів}{31}{section.1.7}%
-\contentsline {section}{\numberline {1.8}Порівняльний аналіз і вибір методів}{32}{section.1.8}%
-\contentsline {section}{\numberline {1.9}Висновки до розділу~1}{34}{section.1.9}%
-\contentsline {chapter}{РОЗДІЛ~2.\hskip 1em\relax \MakeUppercase {Системний аналіз та проєктування програмного забезпечення}}{36}{section*.10}%
-\contentsline {section}{\numberline {2.1}Межі системи та сценарії використання}{36}{section.2.1}%
-\contentsline {section}{\numberline {2.2}Дерево проблем і дерево цілей}{37}{section.2.2}%
-\contentsline {section}{\numberline {2.3}Вимоги до системи та її компонентів}{39}{section.2.3}%
-\contentsline {section}{\numberline {2.4}Вибір методів і засобів розроблення}{40}{section.2.4}%
-\contentsline {section}{\numberline {2.5}Структурна схема системи та інформаційні потоки}{43}{section.2.5}%
-\contentsline {section}{\numberline {2.6}Модель виконання та ресурсний бюджет}{44}{section.2.6}%
-\contentsline {section}{\numberline {2.7}Діаграми функціонування системи}{46}{section.2.7}%
-\contentsline {section}{\numberline {2.8}Висновки до розділу~2}{47}{section.2.8}%
-\contentsline {chapter}{РОЗДІЛ~3.\hskip 1em\relax \MakeUppercase {Розроблення алгоритмів та програмного рішення}}{49}{section*.19}%
-\contentsline {section}{\numberline {3.1}Архітектура та структура програмних модулів}{49}{section.3.1}%
-\contentsline {section}{\numberline {3.2}Підготовка моделей і виконання інференсу}{50}{section.3.2}%
-\contentsline {section}{\numberline {3.3}Алгоритм адаптивного поділу кадру на фрагменти}{52}{section.3.3}%
-\contentsline {section}{\numberline {3.4}Алгоритми відновлення зображень і відео}{54}{section.3.4}%
-\contentsline {subsection}{\numberline {3.4.1}Порядок обробки фотографій}{54}{subsection.3.4.1}%
-\contentsline {subsection}{\numberline {3.4.2}Сила усунення артефактів і рівень шуму}{55}{subsection.3.4.2}%
-\contentsline {subsection}{\numberline {3.4.3}Часовий фільтр для відео}{56}{subsection.3.4.3}%
-\contentsline {section}{\numberline {3.5}Пакетний відеоконвеєр}{57}{section.3.5}%
-\contentsline {section}{\numberline {3.6}Інтерактивне відтворення з масштабуванням}{58}{section.3.6}%
-\contentsline {section}{\numberline {3.7}Розроблення інтерфейсу користувача}{60}{section.3.7}%
-\contentsline {section}{\numberline {3.8}Структури даних і збереження стану}{62}{section.3.8}%
-\contentsline {section}{\numberline {3.9}Проблеми, що виникли під час розроблення, та їх розв'язання}{63}{section.3.9}%
-\contentsline {section}{\numberline {3.10}Висновки до розділу~3}{65}{section.3.10}%
-\contentsline {chapter}{РОЗДІЛ~4.\hskip 1em\relax \MakeUppercase {Експериментальна частина}}{66}{section*.30}%
-\contentsline {section}{\numberline {4.1}Вимоги до апаратно-програмного забезпечення та тестовий стенд}{66}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Функціональне тестування програмного забезпечення}{67}{section.4.2}%
-\contentsline {section}{\numberline {4.3}Методика експериментів}{68}{section.4.3}%
-\contentsline {section}{\numberline {4.4}Шумозаглушення та усунення артефактів стиснення}{69}{section.4.4}%
-\contentsline {section}{\numberline {4.5}Просторова супер-резолюція}{70}{section.4.5}%
-\contentsline {section}{\numberline {4.6}Обробка відеопослідовностей: рух і зміна сцени}{71}{section.4.6}%
-\contentsline {section}{\numberline {4.7}Швидкодія масштабування та інтерактивного перегляду}{73}{section.4.7}%
-\contentsline {section}{\numberline {4.8}Експорт реального відео}{75}{section.4.8}%
-\contentsline {section}{\numberline {4.9}Аналіз результатів і практичні рекомендації}{77}{section.4.9}%
+\contentsline {section}{\numberline {1.2}Спотворення відео та класичні методи покращення}{16}{section.1.2}%
+\contentsline {subsection}{\numberline {1.2.1}Основні види спотворень}{16}{subsection.1.2.1}%
+\contentsline {subsection}{\numberline {1.2.2}Інтерполяційні методи масштабування}{17}{subsection.1.2.2}%
+\contentsline {subsection}{\numberline {1.2.3}Класичні методи шумозаглушення та підвищення різкості}{18}{subsection.1.2.3}%
+\contentsline {section}{\numberline {1.3}Нейромережеві методи супер-резолюції}{18}{section.1.3}%
+\contentsline {subsection}{\numberline {1.3.1}Обчислювальна вартість згорткової мережі}{18}{subsection.1.3.1}%
+\contentsline {subsection}{\numberline {1.3.2}SRCNN, FSRCNN та ESPCN}{19}{subsection.1.3.2}%
+\contentsline {subsection}{\numberline {1.3.3}Залишкове навчання та EDSR}{20}{subsection.1.3.3}%
+\contentsline {subsection}{\numberline {1.3.4}SRGAN, ESRGAN і компроміс точності та сприйняття}{20}{subsection.1.3.4}%
+\contentsline {subsection}{\numberline {1.3.5}Real-ESRGAN, BSRGAN та компактні моделі}{21}{subsection.1.3.5}%
+\contentsline {section}{\numberline {1.4}Шумозаглушення, усунення артефактів стиснення та реставрація облич}{22}{section.1.4}%
+\contentsline {subsection}{\numberline {1.4.1}FFDNet і керований рівень шуму}{22}{subsection.1.4.1}%
+\contentsline {subsection}{\numberline {1.4.2}FBCNN і усунення JPEG-артефактів}{23}{subsection.1.4.2}%
+\contentsline {subsection}{\numberline {1.4.3}GFPGAN і межі генеративної реставрації}{24}{subsection.1.4.3}%
+\contentsline {section}{\numberline {1.5}Супер-резолюція відео та часова узгодженість}{24}{section.1.5}%
+\contentsline {subsection}{\numberline {1.5.1}Покадрові, віконні та рекурентні підходи}{24}{subsection.1.5.1}%
+\contentsline {subsection}{\numberline {1.5.2}Часове шумозаглушення з компенсацією руху}{25}{subsection.1.5.2}%
+\contentsline {subsection}{\numberline {1.5.3}Трансформерні, дифузійні та ефективні моделі}{27}{subsection.1.5.3}%
+\contentsline {section}{\numberline {1.6}Метрики якості та швидкодії}{28}{section.1.6}%
+\contentsline {subsection}{\numberline {1.6.1}PSNR і SSIM}{28}{subsection.1.6.1}%
+\contentsline {subsection}{\numberline {1.6.2}Швидкодія та поняття реального часу}{28}{subsection.1.6.2}%
+\contentsline {subsection}{\numberline {1.6.3}Оцінювання часової стабільності}{29}{subsection.1.6.3}%
+\contentsline {section}{\numberline {1.7}Огляд програм-аналогів}{30}{section.1.7}%
+\contentsline {section}{\numberline {1.8}Порівняльний аналіз і вибір методів}{31}{section.1.8}%
+\contentsline {section}{\numberline {1.9}Висновки до розділу~1}{33}{section.1.9}%
+\contentsline {chapter}{\numberline {РОЗДІЛ~2.}\MakeUppercase {Системний аналіз та проєктування програмного забезпечення}}{35}{section*.9}%
+\contentsline {section}{\numberline {2.1}Межі системи та сценарії використання}{35}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Дерево проблем і дерево цілей}{36}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Вимоги до системи та її компонентів}{38}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Вибір методів і засобів розроблення}{39}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Структурна схема системи та інформаційні потоки}{42}{section.2.5}%
+\contentsline {section}{\numberline {2.6}Модель виконання та ресурсний бюджет}{43}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Діаграми функціонування системи}{45}{section.2.7}%
+\contentsline {section}{\numberline {2.8}Висновки до розділу~2}{46}{section.2.8}%
+\contentsline {chapter}{\numberline {РОЗДІЛ~3.}\MakeUppercase {Розроблення алгоритмів та програмного рішення}}{48}{section*.19}%
+\contentsline {section}{\numberline {3.1}Архітектура та структура програмних модулів}{48}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Інтеграція нейромережевих моделей і виконання інференсу}{49}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Нейромережеві моделі в системі}{49}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Експорт моделей і виконання інференсу}{51}{subsection.3.2.2}%
+\contentsline {section}{\numberline {3.3}Алгоритм адаптивного поділу кадру на фрагменти}{53}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Алгоритми відновлення зображень і відео}{55}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Порядок обробки фотографій}{55}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Сила усунення артефактів і рівень шуму}{56}{subsection.3.4.2}%
+\contentsline {subsection}{\numberline {3.4.3}Часовий фільтр для відео}{57}{subsection.3.4.3}%
+\contentsline {section}{\numberline {3.5}Пакетний відеоконвеєр}{58}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Інтерактивне відтворення з масштабуванням}{59}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Розроблення інтерфейсу користувача}{61}{section.3.7}%
+\contentsline {section}{\numberline {3.8}Структури даних і збереження стану}{63}{section.3.8}%
+\contentsline {section}{\numberline {3.9}Проблеми, що виникли під час розроблення, та їх розв'язання}{64}{section.3.9}%
+\contentsline {section}{\numberline {3.10}Висновки до розділу~3}{66}{section.3.10}%
+\contentsline {chapter}{\numberline {РОЗДІЛ~4.}\MakeUppercase {Експериментальна частина}}{67}{section*.32}%
+\contentsline {section}{\numberline {4.1}Вимоги до апаратно-програмного забезпечення та тестовий стенд}{67}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Функціональне тестування програмного забезпечення}{68}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Методика експериментів}{69}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Шумозаглушення та усунення артефактів стиснення}{70}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Просторова супер-резолюція}{71}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Обробка відеопослідовностей: рух і зміна сцени}{72}{section.4.6}%
+\contentsline {section}{\numberline {4.7}Швидкодія масштабування та інтерактивного перегляду}{74}{section.4.7}%
+\contentsline {section}{\numberline {4.8}Експорт реального відео}{76}{section.4.8}%
+\contentsline {section}{\numberline {4.9}Аналіз результатів і практичні рекомендації}{78}{section.4.9}%
 \contentsline {section}{\numberline {4.10}Висновки до розділу~4}{79}{section.4.10}%
-\contentsline {chapter}{ВИСНОВКИ}{80}{section*.46}%
-\contentsline {chapter}{ЛІТЕРАТУРА}{82}{section*.47}%
-\contentsline {chapter}{Додаток А. Програмний код основних функцій системи}{87}{section*.48}%
-\contentsline {chapter}{Додаток Б. Схеми архітектур нейромереж}{92}{section*.49}%
-\contentsline {chapter}{Додаток В. Архітектура системи}{98}{section*.50}%
+\contentsline {chapter}{ВИСНОВКИ}{80}{section*.48}%
+\contentsline {chapter}{ЛІТЕРАТУРА}{82}{section*.49}%
+\contentsline {chapter}{Додаток А. Програмний код основних функцій системи}{87}{section*.50}%
+\contentsline {chapter}{Додаток Б. Таблиці вхідних та вихідних даних}{92}{section*.51}%

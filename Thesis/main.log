@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2025.12.3)  3 DEC 2026 22:30
+This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2025.12.3)  5 DEC 2026 21:56
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1393,17 +1393,7 @@ Underfull \hbox (badness 4072) in paragraph at lines 44--1
 
 ]) (./chapters/03a_ai_disclosure.tex [7]) [8
 
-] (./main.toc
-Underfull \hbox (badness 3803) in paragraph at lines 5--5
- [][] [][]\TU/TimesNewRoman(1)/b/n/14 РОЗДІЛ 1. ХАРАКТЕРИСТИКА ОБ’ЄКТА РОЗРОБКИ, ПОСТА- 
- []
-
-
-Underfull \hbox (badness 4416) in paragraph at lines 32--32
- [][] [][]\TU/TimesNewRoman(1)/b/n/14 РОЗДІЛ 2. СИСТЕМНИЙ АНАЛІЗ ТА ПРОЄКТУВАННЯ ПРО- 
- []
-
-[9
+] (./main.toc [9
 
 ])
 \tf@toc=\write6
@@ -1413,59 +1403,53 @@ Underfull \hbox (badness 4416) in paragraph at lines 32--32
 
 
 ]
-Underfull \hbox (badness 1728) in paragraph at lines 50--52
+Underfull \hbox (badness 1728) in paragraph at lines 42--44
 []\TU/TimesNewRoman(1)/m/n/14 протестувати програмне забезпечення та експериментально оцінити
  []
 
-) (./chapters/05_ch1.tex [12] [13]
+[12]) (./chapters/05_ch1.tex [13] [14
 
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                \hskip 14.0pt
-(hyperref)                replaced by space on input line 2.
-
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
-(Font)              scaled to size 12.00128pt on input line 30.
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
-(Font)              scaled to size 8.00085pt on input line 30.
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
-(Font)              scaled to size 6.00064pt on input line 30.
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
-(Font)              scaled to size 11.99872pt on input line 30.
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
-(Font)              scaled to size 7.99915pt on input line 30.
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
-(Font)              scaled to size 5.99936pt on input line 30.
-[14
-
-] [15] [16] [17] [18] [19]
-Underfull \hbox (badness 3525) in paragraph at lines 275--285
+] [15] [16] [17] [18]
+Underfull \hbox (badness 3525) in paragraph at lines 224--234
 []\TU/TimesNewRoman(1)/m/it/14 FSRCNN \TU/TimesNewRoman(1)/m/n/14 переносить основну частину обчислень у низькороздільний
  []
 
-[20] [21]
-Underfull \hbox (badness 1565) in paragraph at lines 355--360
+[19] [20]
+Underfull \hbox (badness 1565) in paragraph at lines 304--309
 []\TU/TimesNewRoman(1)/m/n/14 Поряд із великою мережею RRDBNet у практичних реалізаціях Real-
  []
 
 
-Underfull \hbox (badness 2735) in paragraph at lines 355--360
+Underfull \hbox (badness 2735) in paragraph at lines 304--309
 \TU/TimesNewRoman(1)/m/n/14 ESRGAN використовується компактна архітектура \TU/TimesNewRoman(1)/b/it/14 SRVGGNetCompact (далі
  []
 
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
-(Font)              scaled to size 10.00107pt on input line 369.
+(Font)              scaled to size 12.00128pt on input line 316.
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
-(Font)              scaled to size 7.00075pt on input line 369.
+(Font)              scaled to size 8.00085pt on input line 316.
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
-(Font)              scaled to size 5.00053pt on input line 369.
+(Font)              scaled to size 6.00064pt on input line 316.
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
-(Font)              scaled to size 9.99893pt on input line 369.
+(Font)              scaled to size 11.99872pt on input line 316.
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
-(Font)              scaled to size 6.99925pt on input line 369.
+(Font)              scaled to size 7.99915pt on input line 316.
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
-(Font)              scaled to size 4.99947pt on input line 369.
+(Font)              scaled to size 5.99936pt on input line 316.
+LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
+(Font)              scaled to size 10.00107pt on input line 318.
+LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
+(Font)              scaled to size 7.00075pt on input line 318.
+LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
+(Font)              scaled to size 5.00053pt on input line 318.
+LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
+(Font)              scaled to size 9.99893pt on input line 318.
+LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
+(Font)              scaled to size 6.99925pt on input line 318.
+LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
+(Font)              scaled to size 4.99947pt on input line 318.
 LaTeX Font Info:    Font shape `TU/Consolas(0)/m/n' will be
-(Font)              scaled to size 11.90009pt on input line 389.
+(Font)              scaled to size 11.90009pt on input line 338.
 
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
@@ -1505,27 +1489,27 @@ Package fontspec Info:
 (fontspec)             <->s*[0.85]"Consolas/BI/OT:script=cyrl;language=dflt;"
 
 LaTeX Font Info:    Font shape `TU/Consolas(1)/m/n' will be
-(Font)              scaled to size 11.90009pt on input line 389.
+(Font)              scaled to size 11.90009pt on input line 338.
 
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
-[22] [23] [24] [25]
-Underfull \hbox (badness 1675) in paragraph at lines 487--501
+[21] [22] [23]
+Underfull \hbox (badness 1675) in paragraph at lines 436--450
 \TU/TimesNewRoman(1)/m/n/14 з центральним кадром. \TU/TimesNewRoman(1)/m/it/14 Рекурентні методи\TU/TimesNewRoman(1)/m/n/14 , навпаки, передають ознаки від
  []
 
 
-Underfull \hbox (badness 1824) in paragraph at lines 487--501
+Underfull \hbox (badness 1824) in paragraph at lines 436--450
 \TU/TimesNewRoman(1)/m/n/14 поточного кадру [[]]. \TU/TimesNewRoman(1)/m/it/14 BasicVSR++ \TU/TimesNewRoman(1)/m/n/14 удосконалює поширення та вирівнюван-
  []
 
-[26] [27] [28] [29]
-Underfull \hbox (badness 1142) in paragraph at lines 668--673
+[24] [25] [26] [27] [28]
+Underfull \hbox (badness 1142) in paragraph at lines 617--622
 \TU/TimesNewRoman(1)/m/n/14 джерела, хоча перший прохід міг бути повільнішим. Тому в експериментах
  []
 
-[30] [31] [32] [33]
+[29] [30] [31] [32]
 
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
@@ -1534,20 +1518,14 @@ Package fontspec Info:
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
- [34]) (./chapters/06_ch2.tex [35]
+ [33]) (./chapters/06_ch2.tex [34] [35
 
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                \hskip 14.0pt
-(hyperref)                replaced by space on input line 2.
-
-[36
-
-] [37] [38]
-Underfull \hbox (badness 1448) in paragraph at lines 179--179
-[]|\TU/TimesNewRoman(1)/m/n/12 Розмір збережено, виконано лише вибрані
+] [36] [37]
+Underfull \hbox (badness 10000) in paragraph at lines 186--186
+[]|\TU/TimesNewRoman(1)/m/n/12 Робота на відеокартах різних виробників під
  []
 
-[39]
+[38]
 Underfull \hbox (badness 10000) in paragraph at lines 222--222
 []|\TU/TimesNewRoman(1)/m/n/12 Бікубічна інтер-
  []
@@ -1577,7 +1555,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 229--229
 []|\TU/TimesNewRoman(1)/m/n/12 Може змінювати індивідуальні риси
  []
 
-[40]
+[39]
 Underfull \hbox (badness 10000) in paragraph at lines 254--254
 []|\TU/TimesNewRoman(1)/m/n/12 Графічний ін-
  []
@@ -1647,7 +1625,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 257--257
 []|\TU/TimesNewRoman(1)/m/n/12 Кодування і
  []
 
-[41] [42]
+[40] [41]
 
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
@@ -1662,17 +1640,12 @@ Underfull \hbox (badness 1038) in paragraph at lines 349--358
 \TU/TimesNewRoman(1)/m/n/14 які інтерфейс додає до відтворення через Media Source Extensions. Адаптер
  []
 
-[43] [44] [45] [46]
+[42] [43] [44] [45]
 
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
-) (./chapters/07_ch3.tex [47] [48]
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                \hskip 14.0pt
-(hyperref)                replaced by space on input line 2.
-
+) (./chapters/07_ch3.tex [46] [47]
 
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
@@ -1706,8 +1679,8 @@ Package fontspec Info:
 (fontspec)             Consolas scale = 0.85.
 
 
-Underfull \hbox (badness 2521) in paragraph at lines 16--26
-[]\TU/TimesNewRoman(1)/m/n/14 Загальну структуру програмних модулів наведено в додатку В. Цен-
+Underfull \hbox (badness 1748) in paragraph at lines 16--26
+\TU/TimesNewRoman(1)/m/n/14 з кількох \TU/TimesNewRoman(1)/m/it/14 модулів-домішок\TU/TimesNewRoman(1)/m/n/14 : \TU/Consolas(1)/m/n/14 MediaModule \TU/TimesNewRoman(1)/m/n/14 відповідає за відкриття медіа, істо-
  []
 
 
@@ -1715,6 +1688,34 @@ Underfull \hbox (badness 1490) in paragraph at lines 16--26
 \TU/Consolas(1)/m/n/14 OperationsModule \TU/TimesNewRoman(1)/m/n/14 — за запуск і скасування задач та параметри обробки, а
  []
 
+LaTeX Font Info:    Font shape `TU/Consolas(0)/m/n' will be
+(Font)              scaled to size 10.20007pt on input line 31.
+
+Package fontspec Info: 
+(fontspec)             Consolas scale = 0.85.
+
+LaTeX Font Info:    Font shape `TU/Consolas(1)/m/n' will be
+(Font)              scaled to size 10.20007pt on input line 31.
+LaTeX Font Info:    Font shape `TU/Consolas(0)/m/it' will be
+(Font)              scaled to size 8.50006pt on input line 39.
+
+Package fontspec Info: 
+(fontspec)             Consolas scale = 0.85.
+
+LaTeX Font Info:    Font shape `TU/Consolas(1)/m/it' will be
+(Font)              scaled to size 8.50006pt on input line 39.
+
+Package fontspec Info: 
+(fontspec)             Consolas scale = 0.85.
+
+LaTeX Font Info:    Font shape `TU/Consolas(0)/m/n' will be
+(Font)              scaled to size 8.50006pt on input line 45.
+
+Package fontspec Info: 
+(fontspec)             Consolas scale = 0.85.
+
+LaTeX Font Info:    Font shape `TU/Consolas(1)/m/n' will be
+(Font)              scaled to size 8.50006pt on input line 45.
 
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
@@ -1723,7 +1724,11 @@ Package fontspec Info:
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
-[49
+
+Package fontspec Info: 
+(fontspec)             Consolas scale = 0.85.
+
+[48
 
 ]
 
@@ -1747,6 +1752,112 @@ Package fontspec Info:
 (fontspec)             Consolas scale = 0.85.
 
 
+Underfull \hbox (badness 10000) in paragraph at lines 106--106
+[]|\TU/TimesNewRoman(1)/m/n/12 Пара-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 106--106
+\TU/TimesNewRoman(1)/m/n/12 метри,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 107--107
+[]|\TU/TimesNewRoman(1)/m/n/12 Compact
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 107--107
+\TU/TimesNewRoman(1)/m/n/12 (SRVGG-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 107--108
+\TU/TimesNewRoman(1)/m/n/12 пакетний експорт
+ []
+
+
+Underfull \hbox (badness 2894) in paragraph at lines 107--108
+\TU/TimesNewRoman(1)/m/n/12 відео, інтерактивний
+ []
+
+
+Underfull \hbox (badness 4713) in paragraph at lines 108--108
+[]|\TU/TimesNewRoman(1)/m/n/12 кадр BGR / кадр,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 108--108
+[]|\TU/TimesNewRoman(1)/m/n/12 ONNX
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 108--108
+\TU/TimesNewRoman(1)/m/n/12 Runtime,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 109--109
+[]|\TU/TimesNewRoman(1)/m/n/12 RRDB
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 109--109
+\TU/TimesNewRoman(1)/m/n/12 (RRDBNet,
+ []
+
+
+Underfull \hbox (badness 2343) in paragraph at lines 109--110
+[]|\TU/TimesNewRoman(1)/m/n/12 масштабування фото
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 110--110
+[]|\TU/TimesNewRoman(1)/m/n/12 ONNX
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 110--110
+\TU/TimesNewRoman(1)/m/n/12 Runtime,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 112--112
+[]|\TU/TimesNewRoman(1)/m/n/12 ONNX
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 112--112
+\TU/TimesNewRoman(1)/m/n/12 Runtime,
+ []
+
+
+Underfull \hbox (badness 5726) in paragraph at lines 113--114
+[]|\TU/TimesNewRoman(1)/m/n/12 усунення артефактів
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 114--114
+[]|\TU/TimesNewRoman(1)/m/n/12 ONNX
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 114--114
+\TU/TimesNewRoman(1)/m/n/12 Runtime,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 115--116
+[]|\TU/TimesNewRoman(1)/m/n/12 вирівняні обличчя
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 117--117
+[]|\TU/TimesNewRoman(1)/m/n/12 ESPCN,
+ []
+
+[49]
+
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
@@ -1754,14 +1865,18 @@ Package fontspec Info:
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
-LaTeX Font Info:    Font shape `TU/Consolas(0)/m/n' will be
-(Font)              scaled to size 10.20007pt on input line 69.
 
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
-LaTeX Font Info:    Font shape `TU/Consolas(1)/m/n' will be
-(Font)              scaled to size 10.20007pt on input line 69.
+
+Package fontspec Info: 
+(fontspec)             Consolas scale = 0.85.
+
+
+Package fontspec Info: 
+(fontspec)             Consolas scale = 0.85.
+
 
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
@@ -1775,21 +1890,41 @@ Package fontspec Info:
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
+
+Package fontspec Info: 
+(fontspec)             Consolas scale = 0.85.
+
+
+Package fontspec Info: 
+(fontspec)             Consolas scale = 0.85.
+
+
+Package fontspec Info: 
+(fontspec)             Consolas scale = 0.85.
+
+
+Package fontspec Info: 
+(fontspec)             Consolas scale = 0.85.
+
+
+Package fontspec Info: 
+(fontspec)             Consolas scale = 0.85.
+
  [51]
 
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
- [52] [53] [54] [55]
+ [52]
 
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
+ [53] [54] [55] [56]
 
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
- [56]
 
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
@@ -1800,7 +1935,12 @@ Package fontspec Info:
 (fontspec)             Consolas scale = 0.85.
 
  [58]
-Overfull \hbox (5.30518pt too wide) in paragraph at lines 441--449
+
+Package fontspec Info: 
+(fontspec)             Consolas scale = 0.85.
+
+ [59]
+Overfull \hbox (5.30518pt too wide) in paragraph at lines 545--553
  [][] 
  []
 
@@ -1808,28 +1948,28 @@ Overfull \hbox (5.30518pt too wide) in paragraph at lines 441--449
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
-[59]
+[60]
 File: images/ui/photo_restore.jpg Graphic file (type bmp)
 <images/ui/photo_restore.jpg>
 File: images/ui/video_realtime.jpg Graphic file (type bmp)
 <images/ui/video_realtime.jpg>
- [60] [61]
+ [61] [62]
 
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
 
-Underfull \hbox (badness 1888) in paragraph at lines 538--539
+Underfull \hbox (badness 1888) in paragraph at lines 642--643
 []|\TU/TimesNewRoman(1)/m/n/12 список \TU/Consolas(1)/m/n/12 _entries \TU/TimesNewRoman(1)/m/n/12 у пам’яті;
  []
 
 
-Underfull \hbox (badness 4454) in paragraph at lines 540--541
+Underfull \hbox (badness 4454) in paragraph at lines 644--645
 []|\TU/TimesNewRoman(1)/m/n/12 ефекти (яскравість, контраст тощо),
  []
 
 
-Underfull \hbox (badness 5431) in paragraph at lines 540--541
+Underfull \hbox (badness 5431) in paragraph at lines 644--645
 \TU/TimesNewRoman(1)/m/n/12 кратність, модель, режими FBCNN,
  []
 
@@ -1838,7 +1978,7 @@ Package fontspec Info:
 (fontspec)             Consolas scale = 0.85.
 
 
-Underfull \hbox (badness 4156) in paragraph at lines 543--544
+Underfull \hbox (badness 4156) in paragraph at lines 647--648
 \TU/TimesNewRoman(1)/m/n/12 гальний обсяг, швидкість, пристрій,
  []
 
@@ -1847,7 +1987,7 @@ Package fontspec Info:
 (fontspec)             Consolas scale = 0.85.
 
 
-Underfull \hbox (badness 6542) in paragraph at lines 545--546
+Underfull \hbox (badness 6542) in paragraph at lines 649--650
 []|\TU/TimesNewRoman(1)/m/n/12 закодовані JPEG-кадри за номером,
  []
 
@@ -1859,7 +1999,7 @@ Package fontspec Info:
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
-[62]
+[63]
 
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
@@ -1876,7 +2016,7 @@ Package fontspec Info:
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
- [63]
+ [64]
 
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
@@ -1886,17 +2026,17 @@ Package fontspec Info:
 (fontspec)             Consolas scale = 0.85.
 
 
-Underfull \hbox (badness 1259) in paragraph at lines 632--632
+Underfull \hbox (badness 1259) in paragraph at lines 736--736
 []|\TU/TimesNewRoman(1)/m/n/12 GPU завантажений на
  []
 
 
-Underfull \hbox (badness 3281) in paragraph at lines 632--632
+Underfull \hbox (badness 3281) in paragraph at lines 736--736
 \TU/TimesNewRoman(1)/m/n/12 30–50 %, кадр 1080p
  []
 
 
-Underfull \hbox (badness 8189) in paragraph at lines 633--633
+Underfull \hbox (badness 8189) in paragraph at lines 737--737
 []|\TU/TimesNewRoman(1)/m/n/12 DirectML перебудовує план
  []
 
@@ -1905,12 +2045,12 @@ Package fontspec Info:
 (fontspec)             Consolas scale = 0.85.
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 635--635
+Underfull \hbox (badness 10000) in paragraph at lines 739--739
 []|\TU/TimesNewRoman(1)/m/n/12 Після помилки
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 635--635
+Underfull \hbox (badness 10000) in paragraph at lines 739--739
 \TU/Consolas(1)/m/n/12 887A0001 \TU/TimesNewRoman(1)/m/n/12 обробка
  []
 
@@ -1930,13 +2070,7 @@ Package fontspec Info:
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
-) (./chapters/08_ch4.tex [64] [65]
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                \hskip 14.0pt
-(hyperref)                replaced by space on input line 2.
-
-
+) (./chapters/08_ch4.tex [65] [66]
 Underfull \hbox (badness 10000) in paragraph at lines 28--28
 []|\TU/TimesNewRoman(1)/m/n/12 Оперативна
  []
@@ -1956,7 +2090,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 34--35
 []|\TU/TimesNewRoman(1)/m/n/12 Python 3.12.0; ONNX Runtime
  []
 
-[66
+[67
 
 ]
 Underfull \hbox (badness 1337) in paragraph at lines 64--65
@@ -1983,7 +2117,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 79--79
 []|\TU/TimesNewRoman(1)/m/n/12 Формат кадрів перегляду
  []
 
-[67]
+[68]
 
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
@@ -2000,7 +2134,7 @@ Package fontspec Info:
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
- [68] (./experiments/results/noise_table.tex) (./experiments/results/jpeg_table.tex)
+ [69] (./experiments/results/noise_table.tex) (./experiments/results/jpeg_table.tex)
 Overfull \hbox (1.71844pt too wide) in paragraph at lines 1--139
  [][] 
  []
@@ -2017,7 +2151,7 @@ File: images/experiments/noise_ffdnet.png Graphic file (type bmp)
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
-[69]
+[70]
 File: images/experiments/jpeg_reference.png Graphic file (type bmp)
 <images/experiments/jpeg_reference.png>
 File: images/experiments/jpeg_input.png Graphic file (type bmp)
@@ -2045,7 +2179,7 @@ Package fontspec Info:
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
- [70]
+ [71]
 File: images/experiments/sr_reference.png Graphic file (type bmp)
 <images/experiments/sr_reference.png>
 File: images/experiments/sr_bicubic.png Graphic file (type bmp)
@@ -2054,7 +2188,7 @@ File: images/experiments/sr_compact.png Graphic file (type bmp)
 <images/experiments/sr_compact.png>
 File: images/experiments/sr_rrdb.png Graphic file (type bmp)
 <images/experiments/sr_rrdb.png>
- [71] (./experiments/results/temporal_table.tex)
+ [72] (./experiments/results/temporal_table.tex)
 File: images/experiments/cut_reference.png Graphic file (type bmp)
 <images/experiments/cut_reference.png>
 File: images/experiments/cut_noisy.png Graphic file (type bmp)
@@ -2063,10 +2197,10 @@ File: images/experiments/cut_light.png Graphic file (type bmp)
 <images/experiments/cut_light.png>
 File: images/experiments/cut_strong.png Graphic file (type bmp)
 <images/experiments/cut_strong.png>
- (./experiments/results/speed_table.tex) [72] [73]
+ (./experiments/results/speed_table.tex) [73] [74]
 File: images/experiments/speed.png Graphic file (type bmp)
 <images/experiments/speed.png>
- (./experiments/results/preview_table.tex) [74]
+ (./experiments/results/preview_table.tex) [75]
 File: images/experiments/publication.png Graphic file (type bmp)
 <images/experiments/publication.png>
  (./experiments/results/exports_table.tex
@@ -2074,7 +2208,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 6--6
 []|\TU/TimesNewRoman(1)/m/n/12 Реальний, відновлення +
  []
 
-) [75]
+) [76]
 File: images/experiments/stock_bicubic.jpg Graphic file (type bmp)
 <images/experiments/stock_bicubic.jpg>
 File: images/experiments/stock_compact.jpg Graphic file (type bmp)
@@ -2088,26 +2222,35 @@ Underfull \hbox (badness 1168) in paragraph at lines 438--443
 \TU/TimesNewRoman(1)/m/n/14 оригіналу; а швидкість моделі — лише частина бюджету, адже в перегляді
  []
 
-[76] [77]
-Overfull \hbox (0.18394pt too wide) in paragraph at lines 463--469
+[77] [78]
+Overfull \hbox (0.18394pt too wide) in paragraph at lines 457--463
 \TU/TimesNewRoman(1)/m/n/14 ревірено на трьох зображеннях, синтетичних відеопослідовностях і двох реальних
  []
 
-) (./chapters/09_conclusions.tex [78] [79] [80
+) (./chapters/09_conclusions.tex [79] [80
 
 ]) (./chapters/10_references.tex [81]
-
-Package fontspec Info: 
-(fontspec)             Consolas scale = 0.85.
-
-
-Underfull \hbox (badness 1303) in paragraph at lines 28--32
+Underfull \hbox (badness 1303) in paragraph at lines 21--25
 []\TU/TimesNewRoman(1)/m/n/14 Shi W., Caballero J., Huszár F. et al. Real-Time Single Image and Video
  []
 
 
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
+
+
+Package fontspec Info: 
+(fontspec)             Consolas scale = 0.85.
+
+
+Underfull \hbox (badness 1460) in paragraph at lines 48--53
+[]\TU/TimesNewRoman(1)/m/n/14 Wang X., Xie L., Dong C., Shan Y. Real-ESRGAN: Training Real-World
+ []
+
+
+Underfull \hbox (badness 2799) in paragraph at lines 48--53
+\TU/TimesNewRoman(1)/m/it/14 International Conference on Computer Vision Workshops (ICCVW)\TU/TimesNewRoman(1)/m/n/14 . 2021.
+ []
 
 [82
 
@@ -2117,16 +2260,6 @@ Package fontspec Info:
 (fontspec)             Consolas scale = 0.85.
 
 
-Underfull \hbox (badness 1460) in paragraph at lines 55--60
-[]\TU/TimesNewRoman(1)/m/n/14 Wang X., Xie L., Dong C., Shan Y. Real-ESRGAN: Training Real-World
- []
-
-
-Underfull \hbox (badness 2799) in paragraph at lines 55--60
-\TU/TimesNewRoman(1)/m/it/14 International Conference on Computer Vision Workshops (ICCVW)\TU/TimesNewRoman(1)/m/n/14 . 2021.
- []
-
-
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
@@ -2143,13 +2276,13 @@ Package fontspec Info:
 (fontspec)             Consolas scale = 0.85.
 
 
-Package fontspec Info: 
-(fontspec)             Consolas scale = 0.85.
-
-
-Underfull \hbox (badness 1033) in paragraph at lines 87--92
+Underfull \hbox (badness 1033) in paragraph at lines 80--85
 \TU/TimesNewRoman(1)/m/n/14 with Generative Facial Prior. \TU/TimesNewRoman(1)/m/it/14 Proceedings of the IEEE/CVF Conference on
  []
+
+
+Package fontspec Info: 
+(fontspec)             Consolas scale = 0.85.
 
 
 Package fontspec Info: 
@@ -2181,13 +2314,13 @@ Package fontspec Info:
 (fontspec)             Consolas scale = 0.85.
 
 
-Package fontspec Info: 
-(fontspec)             Consolas scale = 0.85.
-
-
-Underfull \hbox (badness 2277) in paragraph at lines 140--145
+Underfull \hbox (badness 2277) in paragraph at lines 133--138
 []\TU/TimesNewRoman(1)/m/n/14 Rota C., Buzzelli M., van de Weijer J. Enhancing Perceptual Quality in
  []
+
+
+Package fontspec Info: 
+(fontspec)             Consolas scale = 0.85.
 
 [84]
 
@@ -2223,12 +2356,7 @@ Package fontspec Info:
 (fontspec)             Consolas scale = 0.85.
 
  [85]
-
-Package fontspec Info: 
-(fontspec)             Consolas scale = 0.85.
-
-
-Underfull \hbox (badness 1460) in paragraph at lines 200--202
+Underfull \hbox (badness 1460) in paragraph at lines 193--195
 []\TU/TimesNewRoman(1)/m/n/14 Immerkær J. Fast Noise Variance Estimation. \TU/TimesNewRoman(1)/m/it/14 Computer Vision and Image
  []
 
@@ -2274,85 +2402,72 @@ File: images/code/realtime_loop.png Graphic file (type bmp)
  [90] [91] [92
 
 ]
-File: images/appendix/bkr_esrgan.jpg Graphic file (type bmp)
-<images/appendix/bkr_esrgan.jpg>
- [93
 
+Package fontspec Info: 
+(fontspec)             Consolas scale = 0.85.
+
+
+Package fontspec Info: 
+(fontspec)             Consolas scale = 0.85.
+
+
+Underfull \hbox (badness 2495) in paragraph at lines 54--54
+[]|\TU/TimesNewRoman(1)/m/n/12 Кадр BGR, обрані кроки та
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 59--59
+[]|\TU/TimesNewRoman(1)/m/n/12 Перегляд через
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 59--59
+[]|\TU/TimesNewRoman(1)/m/n/12 Кадри джерела, параметри
+ []
+
+
+Underfull \hbox (badness 6032) in paragraph at lines 63--67
+[]\TU/TimesNewRoman(1)/m/n/14 Відповідність основних вимог результатам перевірки підсумовано в
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 75--75
+[]|\TU/TimesNewRoman(1)/m/n/12 Розмір результату
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 75--75
+[]|\TU/TimesNewRoman(1)/m/n/12 Відповідає двократному
+ []
+
+
+Underfull \hbox (badness 5475) in paragraph at lines 77--77
+[]|\TU/TimesNewRoman(1)/m/n/12 AMF — близько 30 ка-
+ []
+
+
+Underfull \hbox (badness 2443) in paragraph at lines 80--80
+\TU/TimesNewRoman(1)/m/n/12 шається слід попередньої
+ []
+
+
+Underfull \hbox (badness 5939) in paragraph at lines 81--81
+[]|\TU/TimesNewRoman(1)/m/n/12 Синхронність показу
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 82--82
+[]|\TU/TimesNewRoman(1)/m/n/12 Інші відеокарти та
+ []
+
+) [93
 
 ]
-File: images/appendix/bkr_realesrgan.jpg Graphic file (type bmp)
-<images/appendix/bkr_realesrgan.jpg>
- [94
 
-
-]
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
-(Font)              scaled to size 20.74222pt on input line 58.
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
-(Font)              scaled to size 14.40152pt on input line 58.
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
-(Font)              scaled to size 20.73778pt on input line 58.
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
-(Font)              scaled to size 14.39845pt on input line 58.
- [95
-
-
-] [96
-
-
-] [97
-
-
-] [98
-
-
-] [99
-
-
-]
-
-Package fontspec Info: 
-(fontspec)             Consolas scale = 0.85.
-
-LaTeX Font Info:    Font shape `TU/Consolas(0)/m/it' will be
-(Font)              scaled to size 8.50006pt on input line 166.
-
-Package fontspec Info: 
-(fontspec)             Consolas scale = 0.85.
-
-LaTeX Font Info:    Font shape `TU/Consolas(1)/m/it' will be
-(Font)              scaled to size 8.50006pt on input line 166.
-
-Package fontspec Info: 
-(fontspec)             Consolas scale = 0.85.
-
-LaTeX Font Info:    Font shape `TU/Consolas(0)/m/n' will be
-(Font)              scaled to size 8.50006pt on input line 166.
-
-Package fontspec Info: 
-(fontspec)             Consolas scale = 0.85.
-
-LaTeX Font Info:    Font shape `TU/Consolas(1)/m/n' will be
-(Font)              scaled to size 8.50006pt on input line 166.
-
-Package fontspec Info: 
-(fontspec)             Consolas scale = 0.85.
-
- [100
-
-
-] [101
-
-
-] [102
-
-
-])
-
-Package caption Warning: Unused \captionsetup[lstlisting] on input line 162.
+Package caption Warning: Unused \captionsetup[lstlisting] on input line 168.
 See the caption package documentation for explanation.
 
-
+[94] 
 enddocument/afterlastpage (AED): lastpage setting LastPage.
 (./main.aux)
  ***********
@@ -2360,15 +2475,15 @@ LaTeX2e <2025-11-01>
 L3 programming layer <2025-11-14>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: F95BC1A2545AC09DF3592C865D062CBE;16667.
+(rerunfilecheck)             Checksum: CC5B39A717661B9BD032ADA671F8DD5A;16247.
  ) 
 Here is how much of TeX's memory you used:
- 45462 strings out of 468179
- 987271 string characters out of 5436884
- 1702132 words of memory out of 5000000
- 73370 multiletter control sequences out of 15000+600000
- 638575 words of font info for 195 fonts, out of 8000000 for 9000
+ 45233 strings out of 468179
+ 982240 string characters out of 5436884
+ 1695145 words of memory out of 5000000
+ 73157 multiletter control sequences out of 15000+600000
+ 636597 words of font info for 176 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 89i,13n,110p,1697b,1303s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 89i,13n,110p,1697b,1468s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on main.xdv (99 pages, 1978104 bytes).
+Output written on main.xdv (91 pages, 1782096 bytes).
