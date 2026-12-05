@@ -7,16 +7,10 @@ from core.processing.temporal_denoise import TEMPORAL_MODES
 from core.processing.output_size import is_target
 from core.services.app_logging import log_event
 
-# Enhancement settings shown on the Restore tab (reset with its scope, not with Upscale's).
-RESTORE_KEYS = (
-    "restore_mode",
-    "restore_strength",
-    "denoise_mode",
-    "denoise_strength",
-    "face_restoration",
-    "temporal_denoise",
+from core.config.constants import (
+    BOOLEAN_KEYS,
+    RESTORE_KEYS,
 )
-BOOLEAN_KEYS = ("keep_size", "apply_restoration", "face_restoration")
 
 
 def _get_available_modules(entry):

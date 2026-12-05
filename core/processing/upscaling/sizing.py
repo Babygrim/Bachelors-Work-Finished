@@ -1,7 +1,10 @@
 """Output sizing calculations for video and image upscaling."""
 
-MODEL_FACTORS = (2, 4, 8)
-TARGET_HEIGHTS = (1080, 2160)
+from core.config.constants import (
+    MODEL_FACTORS,
+    SIZING_HEIGHT_NAMES as _HEIGHT_NAMES,
+    TARGET_HEIGHTS,
+)
 
 
 def is_target(factor):
@@ -32,9 +35,6 @@ def target_label(factor, size):
     """Generate a human-readable label for a target height."""
     name = "1080p Full HD" if int(factor) == 1080 else "2160p 4K"
     return f"{name} ({size[0]} × {size[1]})"
-
-
-_HEIGHT_NAMES = {1080: "1080p Full HD", 2160: "2160p 4K", 4320: "4320p 8K"}
 
 
 def resolution_label(width, height):

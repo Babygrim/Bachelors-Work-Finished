@@ -13,9 +13,11 @@ import threading
 import traceback
 from queue import Empty
 
+from core.config.constants import (
+    IMAGE_WORKER_PARENT_POLL_SECONDS as _PARENT_POLL_SECONDS,
+)
+
 _CONTEXT = multiprocessing.get_context("spawn")
-# How often an idle worker checks that the app is still running.
-_PARENT_POLL_SECONDS = 1.0
 
 
 class _JobProgress:

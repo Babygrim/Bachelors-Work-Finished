@@ -9,8 +9,10 @@ import numpy as np
 import onnx
 from onnx import TensorProto, helper, numpy_helper
 
-INPUT_NAME = "frame"
-OUTPUT_NAME = "frame_out"
+from core.config.constants import (
+    INPUT_NAME,
+    OUTPUT_NAME,
+)
 
 
 def _image_input(in_name, model_dtype):

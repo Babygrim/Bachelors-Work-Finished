@@ -7,50 +7,27 @@ The stage costs below were measured on the development machine (i5-11400, RX 670
 Runtime DirectML, whole-frame tiles) in milliseconds per megapixel of the frame a stage works on.
 """
 
-_DECODE_MS_PER_MPX = 2.2
-
-# SRVGGNetCompact runs every convolution at the input resolution: a * scale^2 + b * Mparams,
-# fitted on the 2x/4x compact models (0.6-1.2M parameters, within 10 %).
-_COMPACT_MAX_PARAMS = 3_000_000
-_COMPACT_FIT = {"fp16": (3.5, 106.0), "fp32": (2.6, 165.0)}
-# RRDBNet with 23 blocks (16.7M parameters). Lighter variants shrink only the trunk, which is
-# 91 % of the cost (anime_6B, 4.5M parameters, runs at a third of it).
-_RRDB_PARAMS = 16_700_000
-_RRDB_TRUNK_SHARE = 0.91
-_RRDB_MS_PER_MPX = {
-    ("fp16", 2): 377.0, ("fp32", 2): 645.0,
-    ("fp16", 4): 1650.0, ("fp32", 4): 2900.0,
-    ("fp16", 8): 2300.0, ("fp32", 8): 4600.0,
-}
-# realesr-general-v3 4x through ncnn/Vulkan, relative to DirectML fp16.
-_NCNN_SLOWDOWN = 5.2
-# ONNX Runtime's CPU provider (used when DirectML is unavailable), relative to DirectML fp32.
-_ORT_CPU_SLOWDOWN = 60.0
-# No model selected: resize + edge sharpening, per output Mpx.
-_RESIZE_ONLY_MS_PER_OUTPUT_MPX = 24.0
-# FBCNN artifact removal at the source resolution.
-_RESTORE_MS_PER_MPX = {"fp16": 215.0, "fp32": 375.0}
-# Temporal denoise per frame: (fixed ms, ms per Mpx) on the CPU and through OpenCL.
-_TEMPORAL_COST = {
-    ("light", False): (7.4, 68.4),
-    ("strong", False): (10.7, 114.6),
-    ("light", True): (22.0, 13.0),
-    ("strong", True): (35.0, 21.2),
-}
-# The reader shares the CPU with the model and encoder threads (measured 7-17 % slower).
-_READER_CONTENTION = 1.15
-# Share of the OpenCL temporal-denoise time that delays a model running on the same GPU.
-_OPENCL_MODEL_SLOWDOWN = 0.05
-# INTER_AREA downscale of the model output in the writer (0.2 ms/Mpx for 2:1, 1.4 for 4:3).
-_RESIZE_MS_PER_MPX = 1.0
-# FFmpeg throughput including the raw-frame pipe, per output Mpx: hardware H.264 (AMF 4.9 ms at
-# 720p, 29.1 ms at 4K) and libx264 -preset slow (12.8 ms at 720p, 115 ms at 4K, 263 ms at 5K).
-_HARDWARE_ENCODE_MS = (1.5, 3.4)
-_X264_MS_PER_MPX = 15.0
-# libx264's lookahead still holds about this many frames when the input ends.
-_X264_TAIL_FRAMES = 20
-_HARDWARE_TAIL_SECONDS = 0.1
-_ENCODER_START_SECONDS = 0.3
+from core.config.constants import (
+    TIME_ESTIMATE_COMPACT_FIT as _COMPACT_FIT,
+    TIME_ESTIMATE_COMPACT_MAX_PARAMS as _COMPACT_MAX_PARAMS,
+    TIME_ESTIMATE_DECODE_MS_PER_MPX as _DECODE_MS_PER_MPX,
+    TIME_ESTIMATE_ENCODER_START_SECONDS as _ENCODER_START_SECONDS,
+    TIME_ESTIMATE_HARDWARE_ENCODE_MS as _HARDWARE_ENCODE_MS,
+    TIME_ESTIMATE_HARDWARE_TAIL_SECONDS as _HARDWARE_TAIL_SECONDS,
+    TIME_ESTIMATE_NCNN_SLOWDOWN as _NCNN_SLOWDOWN,
+    TIME_ESTIMATE_OPENCL_MODEL_SLOWDOWN as _OPENCL_MODEL_SLOWDOWN,
+    TIME_ESTIMATE_ORT_CPU_SLOWDOWN as _ORT_CPU_SLOWDOWN,
+    TIME_ESTIMATE_READER_CONTENTION as _READER_CONTENTION,
+    TIME_ESTIMATE_RESIZE_MS_PER_MPX as _RESIZE_MS_PER_MPX,
+    TIME_ESTIMATE_RESIZE_ONLY_MS_PER_OUTPUT_MPX as _RESIZE_ONLY_MS_PER_OUTPUT_MPX,
+    TIME_ESTIMATE_RESTORE_MS_PER_MPX as _RESTORE_MS_PER_MPX,
+    TIME_ESTIMATE_RRDB_MS_PER_MPX as _RRDB_MS_PER_MPX,
+    TIME_ESTIMATE_RRDB_PARAMS as _RRDB_PARAMS,
+    TIME_ESTIMATE_RRDB_TRUNK_SHARE as _RRDB_TRUNK_SHARE,
+    TIME_ESTIMATE_TEMPORAL_COST as _TEMPORAL_COST,
+    TIME_ESTIMATE_X264_MS_PER_MPX as _X264_MS_PER_MPX,
+    TIME_ESTIMATE_X264_TAIL_FRAMES as _X264_TAIL_FRAMES,
+)
 
 
 def _mpx(size):

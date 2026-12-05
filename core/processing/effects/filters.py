@@ -8,6 +8,12 @@ from skimage.util import img_as_float, img_as_ubyte
 
 from core.services.opencl_device import opencl_available
 
+from core.config.constants import (
+    FILTER_BILATERAL_COLOR_PER_SIGMA as _BILATERAL_COLOR_PER_SIGMA,
+    FILTER_BILATERAL_DIAMETER as _BILATERAL_DIAMETER,
+    FILTER_BILATERAL_SPACE_SIGMA as _BILATERAL_SPACE_SIGMA,
+)
+
 
 def invert_colors(image):
     """Invert image colors."""
@@ -18,15 +24,6 @@ def invert_colors(image):
         return Image.merge("RGBA", (*inverted_rgb.split(), a))
     except ValueError:
         return ImageOps.invert(image)
-
-
-# Calibrated on scikit-image's astronaut/coffee/chelsea photos with Gaussian noise of std 2..30:
-# a bilateral filter whose colour sigma is 3.5x the estimated noise beat OpenCV's NL-means at every
-# level (by 1-4 dB) and is ~30x faster. FFDNet (core/models/denoiser.py) beats it by another
-# 1.1-3.9 dB at std 5-40, so this is only the fallback when its weights are missing.
-_BILATERAL_DIAMETER = 9
-_BILATERAL_COLOR_PER_SIGMA = 3.5
-_BILATERAL_SPACE_SIGMA = 5
 
 
 def bilateral_denoise(image, sigma):

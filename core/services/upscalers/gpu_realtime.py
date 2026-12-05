@@ -10,10 +10,10 @@ import re
 from core.models.weights import is_compact_model, max_rrdb_output_pixels, model_files
 from core.processing.output_size import output_plan
 
-GPU_REALTIME_SUFFIX = " (Real-ESRGAN GPU)"
-# Up to 720p a frame is processed as one tile of fixed shape (2x compact: ~11 fps at 720p, 40+ fps
-# at 360p); larger frames fall back to overlapping tiles and are much slower than real time.
-MAX_GPU_FULL_FRAME_PIXELS = 1280 * 720
+from core.config.constants import (
+    GPU_REALTIME_SUFFIX,
+    MAX_GPU_FULL_FRAME_PIXELS,
+)
 
 
 def is_gpu_realtime_model(label):

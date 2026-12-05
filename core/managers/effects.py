@@ -10,7 +10,9 @@ from PIL import Image, ImageEnhance, ImageFilter
 from core.processing import effects as img_effects
 from core.processing.preview_effects import PreviewEffects
 
-PREVIEW_MAX_SIZE = (1800, 1400)
+from core.config.constants import (
+    PREVIEW_MAX_SIZE,
+)
 
 
 class EffectsManager:

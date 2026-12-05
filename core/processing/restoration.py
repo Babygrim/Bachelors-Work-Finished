@@ -12,9 +12,9 @@ from PIL import Image
 from core.progress import report_progress
 from core.services.app_logging import log_event
 
-# Below one 8-bit level FFDNet moves a photo by < 0.5 levels RMS and at most 0.2 dB closer to the
-# clean image (measured with added noise; from sigma 1.24 on it gains 3 dB): not worth a pass.
-_MIN_SIGMA = 1.0
+from core.config.constants import (
+    RESTORATION_MIN_SIGMA as _MIN_SIGMA,
+)
 
 
 def remove_artifacts(bgr, progress_queue, mode, strength):

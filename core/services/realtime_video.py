@@ -25,14 +25,16 @@ from core.services.upscalers.gpu_realtime import (
 from core.services.upscalers.frame_cache import _shared_cache
 from core.services.encoders.h264_encoder import _AMFH264PreviewEncoder
 
+from core.config.constants import (
+    DEFAULT_FRAME_FORMAT,
+    FRAME_FORMATS,
+    REALTIME_VIDEO_ENCODER_THREADS as _ENCODER_THREADS,
+    REALTIME_VIDEO_SHARPEN_AMOUNT as _SHARPEN_AMOUNT,
+    REALTIME_VIDEO_SHARPEN_THRESHOLD as _SHARPEN_THRESHOLD,
+)
+
 
 __all__ = ["RealTimeVideoProcessor"]
-
-# Unsharp mask that ramps in between _SHARPEN_THRESHOLD and twice that local contrast, so noise and
-# faint compression block edges are not amplified. On JPEG-compressed photos resized 2x this kept
-# fidelity (PSNR) of the plain 0.15 unsharp mask while making the 8x8 block grid ~5 % less visible.
-_SHARPEN_AMOUNT = 0.55
-_SHARPEN_THRESHOLD = 8.0
 
 
 def _sharpen_edges(image):
@@ -45,22 +47,6 @@ def _sharpen_edges(image):
     gain = cv2.min(cv2.max(gain, 0.0), 1.0)
     boost = cv2.multiply(detail, cv2.merge((gain, gain, gain)), scale=_SHARPEN_AMOUNT)
     return cv2.add(pixels, boost, dtype=cv2.CV_8U)
-
-
-# How upscaled frames reach the interface over the multipart stream and the frame cache:
-# (OpenCV extension, encoder parameters, MIME type). JPEG 85 is the default size/fidelity trade-off;
-# PNG is lossless but several times larger and slower to encode.
-FRAME_FORMATS = {
-    "jpeg85": (".jpg", [cv2.IMWRITE_JPEG_QUALITY, 85], "image/jpeg"),
-    "jpeg95": (".jpg", [cv2.IMWRITE_JPEG_QUALITY, 95], "image/jpeg"),
-    "png": (".png", [cv2.IMWRITE_PNG_COMPRESSION, 1], "image/png"),
-}
-DEFAULT_FRAME_FORMAT = "jpeg85"
-
-# Encoding a 1080p frame on the CPU takes ~30-40 ms as JPEG and ~150 ms as PNG, so a single encoder
-# thread capped non-AMF previews at ~25 / ~6 fps whatever the model speed. Frames are encoded on
-# several threads and published in order; PNG needs more of them to keep up.
-_ENCODER_THREADS = {"jpeg85": 2, "jpeg95": 2, "png": 4}
 
 
 def _encoder_threads(frame_format):

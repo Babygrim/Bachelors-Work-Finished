@@ -17,97 +17,15 @@ from core.models.weights import (
 )
 from core.services.upscalers.gpu_realtime import GPU_REALTIME_SUFFIX as REALTIME_GPU_SUFFIX
 
-_PRECISION_SUFFIX = re.compile(r"_(fp16|fp32)$", re.IGNORECASE)
-_SCALE_PREFIX = re.compile(r"^\d+x[-_]", re.IGNORECASE)
-
-# Sustained fp16 throughput measured for realesr-general-v3 on an RX 6700 XT (input Mpx/s).
-_BASELINE_PARAMS = 1_200_000
-_BASELINE_MPX_PER_SECOND = 5.3
-
-_BSD = "BSD-3-Clause"
-
-# key: lowercase file name without scale prefix and precision suffix.
-_CATALOG = {
-    "realesr-general-v3": {
-        "architecture": "SRVGGNetCompact (32 conv layers, 64 channels)",
-        "used_for": "General real-world photos and video; fast, also removes noise and compression artefacts.",
-        "trained_on": "Real-ESRGAN pipeline: high-resolution photo datasets degraded synthetically "
-                      "(blur, noise, resize, JPEG/video compression).",
-        "license": _BSD,
-    },
-    "realesr-animevideov3": {
-        "architecture": "SRVGGNetCompact (16 conv layers, 64 channels)",
-        "used_for": "Anime and cartoon video; very fast, built for per-frame video upscaling.",
-        "trained_on": "Anime video frames degraded with the Real-ESRGAN synthetic pipeline.",
-        "license": _BSD,
-    },
-    "realesrganv2-animevideo-xsx2": {
-        "architecture": "SRVGGNetCompact (16 conv layers, 64 channels, 'xs' variant)",
-        "used_for": "Anime and cartoon video at 2x; the lightest official Real-ESRGAN model.",
-        "trained_on": "Anime video frames degraded with the Real-ESRGAN synthetic pipeline.",
-        "license": _BSD,
-    },
-    "realesrgan_anime_6b": {
-        "architecture": "RRDBNet (6 residual-in-residual dense blocks)",
-        "used_for": "Anime illustrations and still frames; heavier but sharper than the video models.",
-        "trained_on": "Anime images degraded with the Real-ESRGAN synthetic pipeline.",
-        "license": _BSD,
-    },
-    "nomosuni-compact-otf-medium": {
-        "architecture": "SRVGGNetCompact (16 conv layers, 64 channels)",
-        "used_for": "Fast universal photo/video upscaling that also handles medium noise, blur and JPEG damage.",
-        "trained_on": "Phhofm's Nomos-Uni dataset with Real-ESRGAN on-the-fly degradations (medium strength).",
-        "license": "CC-BY-4.0",
-    },
-    "nomosuni-compact-multijpg": {
-        "architecture": "SRVGGNetCompact (16 conv layers, 64 channels)",
-        "used_for": "Fast universal upscaling of compressed (JPEG-like) sources; keeps more detail, less denoising.",
-        "trained_on": "Phhofm's Nomos-Uni dataset with JPEG degradation (quality down to 40) and mixed "
-                      "downscaling (bicubic, bilinear, box, nearest, lanczos).",
-        "license": "CC-BY-4.0",
-    },
-    "denoise_realplksr_otf": {
-        "architecture": "RealPLKSR (large-kernel super-resolution network), 1x",
-        "used_for": "Denoising / compression clean-up without changing the resolution.",
-        "trained_on": "Not documented in this project; the name indicates on-the-fly (Real-ESRGAN style) degradations.",
-        "license": None,
-        "flops_factor": 1.0,
-    },
-    "real-general": {
-        "architecture": "RRDBNet (ESRGAN-style, 23 blocks), inferred from the weights",
-        "used_for": "General-purpose photo upscaling (per the file name); highest quality, slow.",
-        "trained_on": "Not documented in this project.",
-        "license": None,
-    },
-    "official-general": {
-        "architecture": "RRDBNet (ESRGAN-style, 23 blocks), inferred from the weights",
-        "used_for": "General-purpose photo upscaling (per the file name); highest quality, slow.",
-        "trained_on": "Not documented in this project.",
-        "license": None,
-    },
-    "real-smooth": {
-        "architecture": "RRDBNet (ESRGAN-style, 23 blocks), inferred from the weights",
-        "used_for": "Smoother, less aggressive upscaling (per the file name); highest quality, slow.",
-        "trained_on": "Not documented in this project.",
-        "license": None,
-    },
-    "real-fine-tuned-faces": {
-        "architecture": "RRDBNet (ESRGAN-style, 23 blocks), inferred from the weights",
-        "used_for": "Photos with faces / portraits (per the file name); highest quality, slow.",
-        "trained_on": "Not documented in this project; the name indicates fine-tuning on face images.",
-        "license": None,
-    },
-}
-
-_REALTIME_NOTES = {
-    "AMD VideoSR (AMF)": {
-        "display": "AMD VideoSR (AMF) (GPU, fixed-function)",
-        "architecture": "AMD Video Super Resolution 1.0 (driver-side AMF filter, no weight file)",
-        "used_for": "Real-time upscaling of any video to Full HD; the only option that keeps 60 fps at 1080p.",
-        "trained_on": "Proprietary; sharpens luma only (this app restores the colour plane from the source).",
-        "complexity": "Very light: runs on the GPU's video pipeline at 58+ fps for 1080p output.",
-    },
-}
+from core.config.constants import (
+    MODEL_INFO_BASELINE_MPX_PER_SECOND as _BASELINE_MPX_PER_SECOND,
+    MODEL_INFO_BASELINE_PARAMS as _BASELINE_PARAMS,
+    MODEL_INFO_BSD as _BSD,  # noqa: F401
+    MODEL_INFO_CATALOG as _CATALOG,
+    MODEL_INFO_PRECISION_SUFFIX as _PRECISION_SUFFIX,
+    MODEL_INFO_REALTIME_NOTES as _REALTIME_NOTES,
+    MODEL_INFO_SCALE_PREFIX as _SCALE_PREFIX,
+)
 
 
 def _humanize(count):

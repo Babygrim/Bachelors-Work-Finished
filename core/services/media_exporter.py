@@ -25,25 +25,12 @@ from core.services.time_estimator import (
 )
 from core.services.ffmpeg_utils import find_ffmpeg_path
 
-# Frames buffered between the decode, GPU and encode stages of the video upscale pipeline.
-VIDEO_PIPELINE_DEPTH = 2
-# Final encode of upscaled/cut video. Upscaled detail is fine texture that a fast preset or a
-# higher CRF smears into blocking, undoing what the model added.
-_X264_ARGS = ["-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p"]
-# Hardware encoders run on the GPU's media engine, not the compute units the models use. Tried in
-# order; the first one this FFmpeg build and driver can open is used.
-# - Quick Sync (Intel iGPU, e.g. the i5-11400's UHD 730): on 1080p Real-ESRGAN output 3.6x faster
-#   than the x264 settings above, at higher PSNR (40.6 vs 39.1 dB) and ~10 % smaller files.
-# - AMF (Radeon): constant QP close to what x264 CRF 16 settles on. On the RX 6700 XT
-#   (scripts/benchmark_encoders.py, real 4K video) 40.0 fps vs 6.7 for the x264 settings above,
-#   PSNR 41.9 vs 39.1 dB, 1.65x larger files (1080p: 130 vs 23.9 fps, 39.4 vs 37.2 dB, 1.8x).
-# Both stop at the H.264 level 5.2 frame limit (36864 macroblocks, e.g. 4096x2304): on the
-# RX 6700 XT AMF fails to initialise for 4480x2520 and up, so larger frames go to libx264.
-HARDWARE_ENCODERS = (
-    ("h264_qsv", ["-c:v", "h264_qsv", "-preset", "veryslow", "-global_quality", "16", "-pix_fmt", "nv12"]),
-    ("h264_amf", ["-c:v", "h264_amf", "-usage", "transcoding", "-quality", "quality", "-rc", "cqp",
-                  "-qp_i", "16", "-qp_p", "16", "-qp_b", "18", "-pix_fmt", "nv12"]),
+from core.config.constants import (
+    HARDWARE_ENCODERS,
+    VIDEO_EXPORT_X264_ARGS as _X264_ARGS,
+    VIDEO_PIPELINE_DEPTH,
 )
+
 _selected_encoder = {}
 
 
