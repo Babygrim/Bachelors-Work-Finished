@@ -18,10 +18,11 @@ from onnx import TensorProto, helper, numpy_helper
 from core.models.onnx_runtime import INFERENCE_LOCK
 from core.services.app_logging import log_event
 
-_PARAMS = ("brightness", "color", "contrast", "sharpness", "invert", "mean")
-_GRAY_WEIGHTS = np.array([0.299, 0.587, 0.114], dtype=np.float32)
-# The contrast mean is computed on the CPU from a strided sample of about this many pixels.
-_MEAN_SAMPLE_PIXELS = 64 * 1024
+from core.config.constants import (
+    PREVIEW_EFFECTS_GRAY_WEIGHTS as _GRAY_WEIGHTS,
+    PREVIEW_EFFECTS_MEAN_SAMPLE_PIXELS as _MEAN_SAMPLE_PIXELS,
+    PREVIEW_EFFECTS_PARAMS as _PARAMS,
+)
 
 
 def _build_effects_model():

@@ -3,9 +3,13 @@ from pathlib import Path
 
 from core.config.constants import ROOT_DIR
 
-BACKEND_DIRECTML = "DirectML"
-BACKEND_NCNN = "ncnn Vulkan"
-_BACKEND_SUFFIX = " ({})"
+from core.config.constants import (
+    BACKEND_DIRECTML,
+    BACKEND_NCNN,
+    WEIGHTS_BACKEND_SUFFIX as _BACKEND_SUFFIX,
+    WEIGHTS_COMPACT_MODEL_MARKERS as _COMPACT_MODEL_MARKERS,
+    WEIGHTS_MAX_RRDB_OUTPUT_PIXELS_FP16 as _MAX_RRDB_OUTPUT_PIXELS_FP16,
+)
 
 
 def weights_directory():
@@ -41,16 +45,6 @@ def ncnn_model_files(factor=None):
 
 def model_name(path):
     return path.stem
-
-
-# Compact (SRVGGNetCompact, ~1-2 MB) checkpoints; the RRDBNet models are much heavier.
-_COMPACT_MODEL_MARKERS = ("realesr-general", "animevideo", "compact")
-# RRDBNet models run 64-channel convolutions at the *output* resolution, so one inference needs an
-# output-sized tensor of that width. DirectML fails with 887A0001 above a size that depends on the
-# model and then leaves the process without a usable DML device. Largest working / smallest failing
-# output on an RX 6700 XT: fp16 4x 3072^2 / 3088^2 (the lowest; 8x works at 3328^2, 2x at 3200^2),
-# fp32 2x and 4x 2176^2 / 2256^2. The limit is kept ~10 % below the largest working 4x output.
-_MAX_RRDB_OUTPUT_PIXELS_FP16 = 2880 * 2880
 
 
 def max_rrdb_output_pixels(model_stem):

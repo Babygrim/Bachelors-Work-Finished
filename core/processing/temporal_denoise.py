@@ -6,19 +6,15 @@ import numpy as np
 from core.processing.noise import estimate_noise_sigma
 from core.services.opencl_device import opencl_available
 
-TEMPORAL_MODES = ("off", "light", "strong")
-# Neighbour frames on each side, and how far (in multiples of the noise level) a neighbour pixel
-# may differ from the centre frame before its weight falls off.
-_MODE_PARAMS = {"light": (1, 2.5), "strong": (2, 4.0)}
-# Compressed video measures low noise (the codec smooths grain into blotches that still flicker),
-# so the falloff never uses less than this many 8-bit levels.
-_MIN_SIGMA = 1.5
-_SIGMA_SMOOTHING = 0.8
-# Re-measured every this many frames (the estimate is smoothed anyway and costs a full-frame filter).
-_SIGMA_INTERVAL = 10
-_DIFF_WINDOW = (5, 5)
-# Wider frames get optical flow at half resolution: ~3x faster, and noise hurts it less.
-_FULL_RES_FLOW_MAX_WIDTH = 1280
+from core.config.constants import (
+    TEMPORAL_DIFF_WINDOW as _DIFF_WINDOW,
+    TEMPORAL_FULL_RES_FLOW_MAX_WIDTH as _FULL_RES_FLOW_MAX_WIDTH,
+    TEMPORAL_MIN_SIGMA as _MIN_SIGMA,
+    TEMPORAL_MODES as TEMPORAL_MODES,
+    TEMPORAL_MODE_PARAMS as _MODE_PARAMS,
+    TEMPORAL_SIGMA_INTERVAL as _SIGMA_INTERVAL,
+    TEMPORAL_SIGMA_SMOOTHING as _SIGMA_SMOOTHING,
+)
 
 
 class TemporalDenoiser:

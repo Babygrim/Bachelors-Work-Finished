@@ -6,6 +6,7 @@ import weakref
 import cv2
 import numpy as np
 
+from core.config.constants import NCNN_INPUT_BLOB, NCNN_OUTPUT_BLOB
 from core.progress import report_progress
 
 _live_models = weakref.WeakSet()
@@ -36,8 +37,8 @@ class NcnnRealESRGANer:
         num_threads (int): CPU threads (used for CPU fallback and pre/post work inside ncnn).
     """
 
-    INPUT_BLOB = "in0"
-    OUTPUT_BLOB = "out0"
+    INPUT_BLOB = NCNN_INPUT_BLOB
+    OUTPUT_BLOB = NCNN_OUTPUT_BLOB
 
     def __init__(self, scale, param_path, tile=384, tile_pad=32, num_threads=2):
         import ncnn

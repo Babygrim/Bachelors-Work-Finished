@@ -3,10 +3,10 @@
 import cv2
 import numpy as np
 
-# Immerkær's difference-of-Laplacians kernel: flat image regions and linear gradients give zero
-# response, white noise of std s gives a Gaussian response of std 6s (the kernel's L2 norm).
-_KERNEL = np.array([[1, -2, 1], [-2, 4, -2], [1, -2, 1]], dtype=np.float32)
-_SAMPLE_PIXELS = 250_000
+from core.config.constants import (
+    NOISE_KERNEL as _KERNEL,
+    NOISE_SAMPLE_PIXELS as _SAMPLE_PIXELS,
+)
 
 
 def _channel_sigma(channel):

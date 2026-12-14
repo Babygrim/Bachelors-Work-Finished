@@ -7,12 +7,10 @@ that plane from the source frame so it can replace AMF's UV plane.
 """
 
 import cv2
-import numpy as np
 
-# BT.601 full-range -> limited-range chroma (16..240), matching ffmpeg's bgr24 -> nv12.
-_CHROMA_LUT = np.clip(
-    np.round(128 + (np.arange(256) - 128) * 224 / 255), 0, 255
-).astype(np.uint8)
+from core.config.constants import (
+    AMF_CHROMA_LUT as _CHROMA_LUT,
+)
 
 
 def source_chroma_plane(frame_bgr, output_size):

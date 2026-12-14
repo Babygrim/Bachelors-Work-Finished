@@ -12,18 +12,15 @@ import torch
 
 from core.models.weights import weights_directory
 
-RESTORE_MODES = ("off", "auto", "manual")
-STRENGTH_INPUT = "strength"
-# FBCNN keeps 64-channel tensors at the input resolution. The generic DirectML limit (weights.py,
-# calibrated on RRDBNet) would allow 4K in one tile, but a failure there leaves the process without
-# a usable DirectML device, so FBCNN keeps a 2.8x margin: up to 1440p is one tile, 4K is 3 strips.
-_MAX_TILE_PIXELS = 2560 * 1440
-_TILE = 960
-_TILE_PAD = 32
-# Three 2x downsamplings.
-_SIZE_MULTIPLE = 8
-# Side of the crops the auto-strength probe looks at.
-_PROBE_CROP = 512
+from core.config.constants import (
+    RESTORER_MAX_TILE_PIXELS as _MAX_TILE_PIXELS,
+    RESTORER_PROBE_CROP as _PROBE_CROP,
+    RESTORER_SIZE_MULTIPLE as _SIZE_MULTIPLE,
+    RESTORER_TILE as _TILE,
+    RESTORER_TILE_PAD as _TILE_PAD,
+    RESTORE_MODES as RESTORE_MODES,
+    STRENGTH_INPUT,
+)
 
 
 def restore_directory():

@@ -13,17 +13,15 @@ import torch
 
 from core.models.weights import weights_directory
 
-DENOISE_MODES = ("off", "auto", "manual")
-SIGMA_INPUT = "sigma"
-# Manual noise levels (std in 8-bit levels); the network was trained on 0-75.
-MAX_SIGMA = 50
-# The widest tensor is 96 channels at half resolution, 24 values per input pixel (RRDBNet keeps 64
-# at the output resolution): a 4K tile needs 0.4 GB in fp16, 0.8 GB in fp32.
-_MAX_TILE_PIXELS = 3840 * 2160
-_TILE = 1024
-# Twelve 3x3 convolutions at half resolution see 24 px around every pixel.
-_TILE_PAD = 32
-_SIZE_MULTIPLE = 2
+from core.config.constants import (
+    DENOISER_MAX_TILE_PIXELS as _MAX_TILE_PIXELS,
+    DENOISER_SIZE_MULTIPLE as _SIZE_MULTIPLE,
+    DENOISER_TILE as _TILE,
+    DENOISER_TILE_PAD as _TILE_PAD,
+    DENOISE_MODES as DENOISE_MODES,
+    MAX_SIGMA,
+    SIGMA_INPUT,
+)
 
 
 def denoiser_model():

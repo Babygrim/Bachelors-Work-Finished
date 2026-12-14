@@ -14,13 +14,14 @@ from core.models.onnx_runtime import INFERENCE_LOCK as _RUN_LOCK
 from core.models.weights import is_compact_model, max_rrdb_output_pixels
 from core.progress import report_progress
 
-# Tiles in flight between the producer, the GPU and the post-processing thread.
-_NUM_SLOTS = 3
-_POST_THREADS = 1
+from core.config.constants import (
+    ONNX_UPSCALER_MAX_GRID_TILES as _MAX_GRID_TILES,
+    ONNX_UPSCALER_NUM_SLOTS as _NUM_SLOTS,
+    ONNX_UPSCALER_POST_THREADS as _POST_THREADS,
+)
+
 # Set once a DirectML session was created successfully in this process.
 _dml_worked = False
-# Upper bound for the equal-tile split of a frame (beyond it the square-tile fallback is used).
-_MAX_GRID_TILES = 64
 
 
 class _TileSlot:

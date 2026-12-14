@@ -17,7 +17,6 @@ RESTORE_KEYS = (
     "temporal_denoise",
     "sharpen_strength",
 )
-BOOLEAN_KEYS = ("keep_size", "apply_restoration", "face_restoration")
 
 
 def _get_available_modules(entry):

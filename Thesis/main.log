@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.12.2)  4 DEC 2026 13:32
-=======
-This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2025.12.3)  3 DEC 2026 22:30
->>>>>>> 5e483d9c677dcf9fda4002f19cabd9d81bd25f7e
+This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2025.12.3)  5 DEC 2026 21:56
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1397,96 +1393,35 @@ Underfull \hbox (badness 4072) in paragraph at lines 44--1
 
 ]) (./chapters/03a_ai_disclosure.tex [7]) [8
 
-<<<<<<< HEAD
 ] (./main.toc [9
-=======
-] (./main.toc
-Underfull \hbox (badness 3803) in paragraph at lines 5--5
- [][] [][]\TU/TimesNewRoman(1)/b/n/14 РОЗДІЛ 1. ХАРАКТЕРИСТИКА ОБ’ЄКТА РОЗРОБКИ, ПОСТА- 
- []
-
-
-Underfull \hbox (badness 4416) in paragraph at lines 32--32
- [][] [][]\TU/TimesNewRoman(1)/b/n/14 РОЗДІЛ 2. СИСТЕМНИЙ АНАЛІЗ ТА ПРОЄКТУВАННЯ ПРО- 
- []
-
-[9
->>>>>>> 5e483d9c677dcf9fda4002f19cabd9d81bd25f7e
 
 ])
 \tf@toc=\write6
 \openout6 = `main.toc'.
 
-<<<<<<< HEAD
-
-(./chapters/04_intro.tex [10] [11
-
-]
-Underfull \hbox (badness 1728) in paragraph at lines 42--44
-[]\TU/TimesNewRoman(1)/m/n/14 протестувати програмне забезпечення та експеримен
-тально оцінити
-=======
  [10] (./chapters/04_intro.tex [11
 
 
 ]
-Underfull \hbox (badness 1728) in paragraph at lines 50--52
+Underfull \hbox (badness 1728) in paragraph at lines 42--44
 []\TU/TimesNewRoman(1)/m/n/14 протестувати програмне забезпечення та експериментально оцінити
->>>>>>> 5e483d9c677dcf9fda4002f19cabd9d81bd25f7e
  []
 
 [12]) (./chapters/05_ch1.tex [13] [14
 
-<<<<<<< HEAD
 ] [15] [16] [17] [18]
 Underfull \hbox (badness 3525) in paragraph at lines 224--234
-[]\TU/TimesNewRoman(1)/m/it/14 FSRCNN \TU/TimesNewRoman(1)/m/n/14 переносить ос
-новну частину обчислень у низькороздільний
+[]\TU/TimesNewRoman(1)/m/it/14 FSRCNN \TU/TimesNewRoman(1)/m/n/14 переносить основну частину обчислень у низькороздільний
  []
 
 [19] [20]
 Underfull \hbox (badness 1565) in paragraph at lines 304--309
-[]\TU/TimesNewRoman(1)/m/n/14 Поряд із великою мережею RRDBNet у практичних реа
-лізаціях Real-
- []
-
-
-Underfull \hbox (badness 2735) in paragraph at lines 304--309
-\TU/TimesNewRoman(1)/m/n/14 ESRGAN використовується компактна архітектура \TU/T
-imesNewRoman(1)/b/it/14 SRVGGNetCompact (далі
-=======
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                \hskip 14.0pt
-(hyperref)                replaced by space on input line 2.
-
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
-(Font)              scaled to size 12.00128pt on input line 30.
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
-(Font)              scaled to size 8.00085pt on input line 30.
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
-(Font)              scaled to size 6.00064pt on input line 30.
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
-(Font)              scaled to size 11.99872pt on input line 30.
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
-(Font)              scaled to size 7.99915pt on input line 30.
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
-(Font)              scaled to size 5.99936pt on input line 30.
-[14
-
-] [15] [16] [17] [18] [19]
-Underfull \hbox (badness 3525) in paragraph at lines 275--285
-[]\TU/TimesNewRoman(1)/m/it/14 FSRCNN \TU/TimesNewRoman(1)/m/n/14 переносить основну частину обчислень у низькороздільний
- []
-
-[20] [21]
-Underfull \hbox (badness 1565) in paragraph at lines 355--360
 []\TU/TimesNewRoman(1)/m/n/14 Поряд із великою мережею RRDBNet у практичних реалізаціях Real-
  []
 
 
-Underfull \hbox (badness 2735) in paragraph at lines 355--360
+Underfull \hbox (badness 2735) in paragraph at lines 304--309
 \TU/TimesNewRoman(1)/m/n/14 ESRGAN використовується компактна архітектура \TU/TimesNewRoman(1)/b/it/14 SRVGGNetCompact (далі
->>>>>>> 5e483d9c677dcf9fda4002f19cabd9d81bd25f7e
  []
 
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
@@ -1559,38 +1494,19 @@ LaTeX Font Info:    Font shape `TU/Consolas(1)/m/n' will be
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
-<<<<<<< HEAD
 [21] [22] [23]
 Underfull \hbox (badness 1675) in paragraph at lines 436--450
-\TU/TimesNewRoman(1)/m/n/14 з центральним кадром. \TU/TimesNewRoman(1)/m/it/14 
-Рекурентні методи\TU/TimesNewRoman(1)/m/n/14 , навпаки, передають ознаки від
- []
-
-
-Underfull \hbox (badness 1824) in paragraph at lines 436--450
-\TU/TimesNewRoman(1)/m/n/14 поточного кадру [[]]. \TU/TimesNewRoman(1)/m/it/14 
-BasicVSR++ \TU/TimesNewRoman(1)/m/n/14 удосконалює поширення та вирівнюван-
- []
-
-[24] [25] [26] [27] [28]
-Underfull \hbox (badness 1142) in paragraph at lines 617--622
-\TU/TimesNewRoman(1)/m/n/14 джерела, хоча перший прохід міг бути повільнішим. Т
-ому в експериментах
-=======
-[22] [23] [24] [25]
-Underfull \hbox (badness 1675) in paragraph at lines 487--501
 \TU/TimesNewRoman(1)/m/n/14 з центральним кадром. \TU/TimesNewRoman(1)/m/it/14 Рекурентні методи\TU/TimesNewRoman(1)/m/n/14 , навпаки, передають ознаки від
  []
 
 
-Underfull \hbox (badness 1824) in paragraph at lines 487--501
+Underfull \hbox (badness 1824) in paragraph at lines 436--450
 \TU/TimesNewRoman(1)/m/n/14 поточного кадру [[]]. \TU/TimesNewRoman(1)/m/it/14 BasicVSR++ \TU/TimesNewRoman(1)/m/n/14 удосконалює поширення та вирівнюван-
  []
 
-[26] [27] [28] [29]
-Underfull \hbox (badness 1142) in paragraph at lines 668--673
+[24] [25] [26] [27] [28]
+Underfull \hbox (badness 1142) in paragraph at lines 617--622
 \TU/TimesNewRoman(1)/m/n/14 джерела, хоча перший прохід міг бути повільнішим. Тому в експериментах
->>>>>>> 5e483d9c677dcf9fda4002f19cabd9d81bd25f7e
  []
 
 [29] [30] [31] [32]
@@ -1763,15 +1679,8 @@ Package fontspec Info:
 (fontspec)             Consolas scale = 0.85.
 
 
-<<<<<<< HEAD
 Underfull \hbox (badness 1748) in paragraph at lines 16--26
-\TU/TimesNewRoman(1)/m/n/14 з кількох \TU/TimesNewRoman(1)/m/it/14 модулів-домі
-шок\TU/TimesNewRoman(1)/m/n/14 : \TU/Consolas(1)/m/n/14 MediaModule \TU/TimesNe
-wRoman(1)/m/n/14 відповідає за відкриття медіа, істо-
-=======
-Underfull \hbox (badness 2521) in paragraph at lines 16--26
-[]\TU/TimesNewRoman(1)/m/n/14 Загальну структуру програмних модулів наведено в додатку В. Цен-
->>>>>>> 5e483d9c677dcf9fda4002f19cabd9d81bd25f7e
+\TU/TimesNewRoman(1)/m/n/14 з кількох \TU/TimesNewRoman(1)/m/it/14 модулів-домішок\TU/TimesNewRoman(1)/m/n/14 : \TU/Consolas(1)/m/n/14 MediaModule \TU/TimesNewRoman(1)/m/n/14 відповідає за відкриття медіа, істо-
  []
 
 
@@ -2050,14 +1959,8 @@ Package fontspec Info:
 (fontspec)             Consolas scale = 0.85.
 
 
-<<<<<<< HEAD
 Underfull \hbox (badness 1888) in paragraph at lines 642--643
-[]|\TU/TimesNewRoman(1)/m/n/12 список \TU/Consolas(1)/m/n/12 _entries \TU/Times
-NewRoman(1)/m/n/12 у пам’яті;
-=======
-Underfull \hbox (badness 1888) in paragraph at lines 538--539
 []|\TU/TimesNewRoman(1)/m/n/12 список \TU/Consolas(1)/m/n/12 _entries \TU/TimesNewRoman(1)/m/n/12 у пам’яті;
->>>>>>> 5e483d9c677dcf9fda4002f19cabd9d81bd25f7e
  []
 
 
@@ -2231,12 +2134,7 @@ Package fontspec Info:
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
-<<<<<<< HEAD
- [69] (./experiments/results/noise_table.tex)
-(./experiments/results/jpeg_table.tex)
-=======
- [68] (./experiments/results/noise_table.tex) (./experiments/results/jpeg_table.tex)
->>>>>>> 5e483d9c677dcf9fda4002f19cabd9d81bd25f7e
+ [69] (./experiments/results/noise_table.tex) (./experiments/results/jpeg_table.tex)
 Overfull \hbox (1.71844pt too wide) in paragraph at lines 1--139
  [][] 
  []
@@ -2290,12 +2188,7 @@ File: images/experiments/sr_compact.png Graphic file (type bmp)
 <images/experiments/sr_compact.png>
 File: images/experiments/sr_rrdb.png Graphic file (type bmp)
 <images/experiments/sr_rrdb.png>
-<<<<<<< HEAD
- [72]
-(./experiments/results/temporal_table.tex)
-=======
- [71] (./experiments/results/temporal_table.tex)
->>>>>>> 5e483d9c677dcf9fda4002f19cabd9d81bd25f7e
+ [72] (./experiments/results/temporal_table.tex)
 File: images/experiments/cut_reference.png Graphic file (type bmp)
 <images/experiments/cut_reference.png>
 File: images/experiments/cut_noisy.png Graphic file (type bmp)
@@ -2304,19 +2197,10 @@ File: images/experiments/cut_light.png Graphic file (type bmp)
 <images/experiments/cut_light.png>
 File: images/experiments/cut_strong.png Graphic file (type bmp)
 <images/experiments/cut_strong.png>
-<<<<<<< HEAD
-
-(./experiments/results/speed_table.tex) [73] [74]
+ (./experiments/results/speed_table.tex) [73] [74]
 File: images/experiments/speed.png Graphic file (type bmp)
 <images/experiments/speed.png>
-
-(./experiments/results/preview_table.tex) [75]
-=======
- (./experiments/results/speed_table.tex) [72] [73]
-File: images/experiments/speed.png Graphic file (type bmp)
-<images/experiments/speed.png>
- (./experiments/results/preview_table.tex) [74]
->>>>>>> 5e483d9c677dcf9fda4002f19cabd9d81bd25f7e
+ (./experiments/results/preview_table.tex) [75]
 File: images/experiments/publication.png Graphic file (type bmp)
 <images/experiments/publication.png>
  (./experiments/results/exports_table.tex
@@ -2338,36 +2222,16 @@ Underfull \hbox (badness 1168) in paragraph at lines 438--443
 \TU/TimesNewRoman(1)/m/n/14 оригіналу; а швидкість моделі — лише частина бюджету, адже в перегляді
  []
 
-<<<<<<< HEAD
 [77] [78]
 Overfull \hbox (0.18394pt too wide) in paragraph at lines 457--463
-\TU/TimesNewRoman(1)/m/n/14 ревірено на трьох зображеннях, синтетичних відеопос
-лідовностях і двох реальних
-=======
-[76] [77]
-Overfull \hbox (0.18394pt too wide) in paragraph at lines 463--469
 \TU/TimesNewRoman(1)/m/n/14 ревірено на трьох зображеннях, синтетичних відеопослідовностях і двох реальних
->>>>>>> 5e483d9c677dcf9fda4002f19cabd9d81bd25f7e
  []
 
 ) (./chapters/09_conclusions.tex [79] [80
 
-<<<<<<< HEAD
-]) (./chapters/10_references.tex
-[81]
-Underfull \hbox (badness 1303) in paragraph at lines 21--25
-[]\TU/TimesNewRoman(1)/m/n/14 Shi W., Caballero J., Huszár F. et al. Real-Time 
-Single Image and Video
-=======
 ]) (./chapters/10_references.tex [81]
-
-Package fontspec Info: 
-(fontspec)             Consolas scale = 0.85.
-
-
-Underfull \hbox (badness 1303) in paragraph at lines 28--32
+Underfull \hbox (badness 1303) in paragraph at lines 21--25
 []\TU/TimesNewRoman(1)/m/n/14 Shi W., Caballero J., Huszár F. et al. Real-Time Single Image and Video
->>>>>>> 5e483d9c677dcf9fda4002f19cabd9d81bd25f7e
  []
 
 
@@ -2380,14 +2244,12 @@ Package fontspec Info:
 
 
 Underfull \hbox (badness 1460) in paragraph at lines 48--53
-[]\TU/TimesNewRoman(1)/m/n/14 Wang X., Xie L., Dong C., Shan Y. Real-ESRGAN: Tr
-aining Real-World
+[]\TU/TimesNewRoman(1)/m/n/14 Wang X., Xie L., Dong C., Shan Y. Real-ESRGAN: Training Real-World
  []
 
 
 Underfull \hbox (badness 2799) in paragraph at lines 48--53
-\TU/TimesNewRoman(1)/m/it/14 International Conference on Computer Vision Worksh
-ops (ICCVW)\TU/TimesNewRoman(1)/m/n/14 . 2021.
+\TU/TimesNewRoman(1)/m/it/14 International Conference on Computer Vision Workshops (ICCVW)\TU/TimesNewRoman(1)/m/n/14 . 2021.
  []
 
 [82
@@ -2398,19 +2260,6 @@ Package fontspec Info:
 (fontspec)             Consolas scale = 0.85.
 
 
-<<<<<<< HEAD
-=======
-Underfull \hbox (badness 1460) in paragraph at lines 55--60
-[]\TU/TimesNewRoman(1)/m/n/14 Wang X., Xie L., Dong C., Shan Y. Real-ESRGAN: Training Real-World
- []
-
-
-Underfull \hbox (badness 2799) in paragraph at lines 55--60
-\TU/TimesNewRoman(1)/m/it/14 International Conference on Computer Vision Workshops (ICCVW)\TU/TimesNewRoman(1)/m/n/14 . 2021.
- []
-
-
->>>>>>> 5e483d9c677dcf9fda4002f19cabd9d81bd25f7e
 Package fontspec Info: 
 (fontspec)             Consolas scale = 0.85.
 
@@ -2427,18 +2276,8 @@ Package fontspec Info:
 (fontspec)             Consolas scale = 0.85.
 
 
-<<<<<<< HEAD
 Underfull \hbox (badness 1033) in paragraph at lines 80--85
-\TU/TimesNewRoman(1)/m/n/14 with Generative Facial Prior. \TU/TimesNewRoman(1)/
-m/it/14 Proceedings of the IEEE/CVF Conference on
-=======
-Package fontspec Info: 
-(fontspec)             Consolas scale = 0.85.
-
-
-Underfull \hbox (badness 1033) in paragraph at lines 87--92
 \TU/TimesNewRoman(1)/m/n/14 with Generative Facial Prior. \TU/TimesNewRoman(1)/m/it/14 Proceedings of the IEEE/CVF Conference on
->>>>>>> 5e483d9c677dcf9fda4002f19cabd9d81bd25f7e
  []
 
 
@@ -2475,18 +2314,8 @@ Package fontspec Info:
 (fontspec)             Consolas scale = 0.85.
 
 
-<<<<<<< HEAD
 Underfull \hbox (badness 2277) in paragraph at lines 133--138
-[]\TU/TimesNewRoman(1)/m/n/14 Rota C., Buzzelli M., van de Weijer J. Enhancing 
-Perceptual Quality in
-=======
-Package fontspec Info: 
-(fontspec)             Consolas scale = 0.85.
-
-
-Underfull \hbox (badness 2277) in paragraph at lines 140--145
 []\TU/TimesNewRoman(1)/m/n/14 Rota C., Buzzelli M., van de Weijer J. Enhancing Perceptual Quality in
->>>>>>> 5e483d9c677dcf9fda4002f19cabd9d81bd25f7e
  []
 
 
@@ -2527,19 +2356,8 @@ Package fontspec Info:
 (fontspec)             Consolas scale = 0.85.
 
  [85]
-<<<<<<< HEAD
 Underfull \hbox (badness 1460) in paragraph at lines 193--195
-[]\TU/TimesNewRoman(1)/m/n/14 Immerkær J. Fast Noise Variance Estimation. \TU/T
-imesNewRoman(1)/m/it/14 Computer Vision and Image
-=======
-
-Package fontspec Info: 
-(fontspec)             Consolas scale = 0.85.
-
-
-Underfull \hbox (badness 1460) in paragraph at lines 200--202
 []\TU/TimesNewRoman(1)/m/n/14 Immerkær J. Fast Noise Variance Estimation. \TU/TimesNewRoman(1)/m/it/14 Computer Vision and Image
->>>>>>> 5e483d9c677dcf9fda4002f19cabd9d81bd25f7e
  []
 
 
@@ -2593,22 +2411,9 @@ Package fontspec Info:
 (fontspec)             Consolas scale = 0.85.
 
 
-<<<<<<< HEAD
 Underfull \hbox (badness 2495) in paragraph at lines 54--54
 []|\TU/TimesNewRoman(1)/m/n/12 Кадр BGR, обрані кроки та
  []
-=======
-]
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
-(Font)              scaled to size 20.74222pt on input line 58.
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
-(Font)              scaled to size 14.40152pt on input line 58.
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
-(Font)              scaled to size 20.73778pt on input line 58.
-LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
-(Font)              scaled to size 14.39845pt on input line 58.
- [95
->>>>>>> 5e483d9c677dcf9fda4002f19cabd9d81bd25f7e
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 59--59
@@ -2622,8 +2427,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 59--59
 
 
 Underfull \hbox (badness 6032) in paragraph at lines 63--67
-[]\TU/TimesNewRoman(1)/m/n/14 Відповідність основних вимог результатам перевірк
-и підсумовано в
+[]\TU/TimesNewRoman(1)/m/n/14 Відповідність основних вимог результатам перевірки підсумовано в
  []
 
 
@@ -2671,30 +2475,15 @@ LaTeX2e <2025-11-01>
 L3 programming layer <2025-11-14>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-<<<<<<< HEAD
 (rerunfilecheck)             Checksum: CC5B39A717661B9BD032ADA671F8DD5A;16247.
  ) 
 Here is how much of TeX's memory you used:
- 46226 strings out of 467558
- 1001317 string characters out of 5419607
- 1719262 words of memory out of 5000000
- 74764 multiletter control sequences out of 15000+600000
- 637365 words of font info for 176 fonts, out of 8000000 for 9000
+ 45233 strings out of 468179
+ 982240 string characters out of 5436884
+ 1695145 words of memory out of 5000000
+ 73157 multiletter control sequences out of 15000+600000
+ 636597 words of font info for 176 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 97i,13n,110p,1662b,1478s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 89i,13n,110p,1697b,1468s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on main.xdv (91 pages, 1782332 bytes).
-=======
-(rerunfilecheck)             Checksum: F95BC1A2545AC09DF3592C865D062CBE;16667.
- ) 
-Here is how much of TeX's memory you used:
- 45462 strings out of 468179
- 987271 string characters out of 5436884
- 1702132 words of memory out of 5000000
- 73370 multiletter control sequences out of 15000+600000
- 638575 words of font info for 195 fonts, out of 8000000 for 9000
- 1348 hyphenation exceptions out of 8191
- 89i,13n,110p,1697b,1303s stack positions out of 10000i,1000n,20000p,200000b,200000s
-
-Output written on main.xdv (99 pages, 1978104 bytes).
->>>>>>> 5e483d9c677dcf9fda4002f19cabd9d81bd25f7e
+Output written on main.xdv (91 pages, 1782096 bytes).
