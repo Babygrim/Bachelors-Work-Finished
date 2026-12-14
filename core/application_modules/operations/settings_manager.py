@@ -7,15 +7,9 @@ from core.processing.temporal_denoise import TEMPORAL_MODES
 from core.processing.output_size import is_target
 from core.services.app_logging import log_event
 
-# Enhancement settings shown on the Restore tab (reset with its scope, not with Upscale's).
-RESTORE_KEYS = (
-    "restore_mode",
-    "restore_strength",
-    "denoise_mode",
-    "denoise_strength",
-    "face_restoration",
-    "temporal_denoise",
-    "sharpen_strength",
+from core.config.constants import (
+    BOOLEAN_KEYS,
+    RESTORE_KEYS,
 )
 
 
@@ -188,7 +182,12 @@ class SettingsManager:
             
             self.module._touch(preview=key in SLIDER_RANGES or key == "Inversion")
             log_event("setting_changed", key=key, value=value)
-            processor = entry.get("realtime_processor") if key == "sharpen_strength" else None
+            enhancement = entry["settings"]["enhancement"]
+            processor = (
+                entry.get("realtime_processor")
+                if key == "sharpen_strength" and enhancement.get("realtime_apply_restoration", True)
+                else None
+            )
         if processor is not None and processor.running:
             # The real-time preview picks up the new strength on its next frame.
             processor.set_sharpen_strength(entry["settings"]["enhancement"]["sharpen_strength"])

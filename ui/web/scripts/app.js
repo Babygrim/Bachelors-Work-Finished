@@ -5,6 +5,8 @@ import { createInspectorTabs } from './modules/inspector_tabs.js';
 
 const $ = (selector) => document.querySelector(selector);
 const SLIDER_SETTING_KEYS = new Set(['Brightness', 'Color', 'Contrast', 'Sharpness', 'Blur']);
+// Real-time model label of the AMF path (core.config.constants.AMD_VIDEO_SR_MODEL).
+const AMD_VIDEO_SR_MODEL = 'AMD VideoSR (AMF)';
 let bindAdjustControls = () => {};
 let syncAdjustControls = () => {};
 let bindEnhanceControls = () => {};
@@ -12,6 +14,7 @@ let syncEnhanceControls = () => {};
 let bindRestoreTab = () => {};
 let syncImageRestoreControls = () => {};
 let syncVideoRestoreControls = () => {};
+let syncRealtimeRestoration = () => {};
 let bindCanvasControls = () => {};
 let bindVideoControls = () => {};
 let syncTrimTimeline = () => {};
@@ -34,7 +37,9 @@ async function loadFeatureModules() {
       } else if (name === 'enhance') {
         ({ bindEnhanceControls, syncEnhanceControls } = loaded);
       } else if (name === 'restore') {
-        ({ bindRestoreTab, syncImageRestoreControls, syncVideoRestoreControls } = loaded);
+        ({
+          bindRestoreTab, syncImageRestoreControls, syncVideoRestoreControls, syncRealtimeRestoration,
+        } = loaded);
       } else if (name === 'canvas') {
         ({ bindCanvasControls } = loaded);
       } else {
@@ -721,6 +726,10 @@ function syncControls(next) {
     realtimeFormat.value = next.video.realtime_frame_format || 'jpeg85';
     realtimeFormat.disabled = job.running || next.video.realtime_running
       || next.video.realtime_transport === 'mse';
+    syncRealtimeRestoration(
+      next, pendingSettings, job.running || next.video.realtime_running,
+      realtimeMode.value === AMD_VIDEO_SR_MODEL,
+    );
     $('#save-video-button').disabled = (
       job.running
       || next.video.realtime_running

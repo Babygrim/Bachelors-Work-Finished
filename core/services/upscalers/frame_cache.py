@@ -60,12 +60,12 @@ _CACHE_REGISTRY = {}
 _CACHE_REGISTRY_LOCK = threading.Lock()
 
 
-def _shared_cache(path, model, scale, output_size, frame_format, sharpen=0.0):
-    # Encoded (and sharpened) bytes are cached, so each frame format and sharpening amount keeps
-    # its own cache.
+def _shared_cache(path, model, scale, output_size, frame_format, sharpen=0.0, restore=()):
+    # Encoded (restored and sharpened) bytes are cached, so each frame format, sharpening amount
+    # and set of restoration steps keeps its own cache.
     key = (
         str(path.resolve()), model, int(scale), tuple(output_size or ()), frame_format,
-        round(float(sharpen), 4),
+        round(float(sharpen), 4), tuple(restore),
     )
     with _CACHE_REGISTRY_LOCK:
         return _CACHE_REGISTRY.setdefault(key, _RealtimeFrameCache())

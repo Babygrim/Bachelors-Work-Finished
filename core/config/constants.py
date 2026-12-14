@@ -26,7 +26,7 @@ BACKEND_DIRECTML = "DirectML"
 
 BACKEND_NCNN = "ncnn Vulkan"
 
-BOOLEAN_KEYS = ("keep_size", "apply_restoration", "face_restoration")
+BOOLEAN_KEYS = ("keep_size", "apply_restoration", "face_restoration", "realtime_apply_restoration")
 
 DEFAULT_FRAME_FORMAT = "jpeg85"
 
@@ -271,6 +271,7 @@ RESTORE_KEYS = (
     "denoise_strength",
     "face_restoration",
     "temporal_denoise",
+    "sharpen_strength",
 )
 
 RESTORE_MODES = ("off", "auto", "manual")
@@ -368,6 +369,10 @@ TIME_ESTIMATE_RRDB_PARAMS = 16_700_000
 
 TIME_ESTIMATE_RRDB_TRUNK_SHARE = 0.91
 
+# Restore-tab unsharp mask in the export writer, per output Mpx (the sharpening part of
+# TIME_ESTIMATE_RESIZE_ONLY_MS_PER_OUTPUT_MPX).
+TIME_ESTIMATE_SHARPEN_MS_PER_OUTPUT_MPX = 22.0
+
 # Temporal denoise per frame: (fixed ms, ms per Mpx) on the CPU and through OpenCL.
 TIME_ESTIMATE_TEMPORAL_COST = {
     ("light", False): (7.4, 68.4),
@@ -389,6 +394,10 @@ VIDEO_EXTENSIONS = {".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v"}
 
 # Frames buffered between the decode, GPU and encode stages of the video upscale pipeline.
 VIDEO_PIPELINE_DEPTH = 2
+
+# Unsharp-mask amount at the Restore-tab sharpening strength 100 (the slider scales linearly,
+# 0 = off; 50 gives 0.55).
+VIDEO_SHARPEN_MAX_AMOUNT = 1.1
 
 WEIGHTS_BACKEND_SUFFIX = " ({})"
 

@@ -79,6 +79,8 @@ class WebApp(MediaModule, VideoModule, OperationsModule, ModelManager, EffectsMa
                 "keep_size": False,
                 # Upscale tab: also run the Restore-tab steps when upscaling.
                 "apply_restoration": True,
+                # Real-time tab: run the Restore-tab steps in the preview too.
+                "realtime_apply_restoration": True,
                 "face_restoration": False,
                 "restore_mode": "off",
                 "restore_strength": 50,

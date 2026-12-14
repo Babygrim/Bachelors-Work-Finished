@@ -2,12 +2,10 @@
 
 import cv2
 
-# The mask ramps in between THRESHOLD and twice that local contrast, so noise and faint compression
-# block edges are not amplified. On JPEG-compressed photos resized 2x an amount of 0.55 kept the
-# fidelity (PSNR) of a plain 0.15 unsharp mask while making the 8x8 block grid ~5 % less visible.
-THRESHOLD = 8.0
-# Restore-tab slider 0..100; 50 gives the tuned 0.55 above, 100 twice that.
-MAX_AMOUNT = 1.1
+from core.config.constants import (
+    REALTIME_VIDEO_SHARPEN_THRESHOLD as THRESHOLD,
+    VIDEO_SHARPEN_MAX_AMOUNT as MAX_AMOUNT,
+)
 
 
 def sharpen_amount(strength):
@@ -20,7 +18,11 @@ def sharpen_amount(strength):
 
 
 def unsharp_mask(image, amount):
-    """Sharpen a BGR or single-channel uint8 image; works on numpy arrays and cv2.UMat alike."""
+    """Sharpen a BGR or single-channel uint8 image; works on numpy arrays and cv2.UMat alike.
+
+    The mask ramps in between THRESHOLD and twice that local contrast, so noise and faint
+    compression block edges are not amplified.
+    """
     if amount <= 0:
         return image
     pixels = cv2.addWeighted(image, 1.0, image, 0.0, 0.0, dtype=cv2.CV_32F)

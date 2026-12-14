@@ -128,6 +128,7 @@ class VideoModule:
         return True
 
     def start_video_realtime(self, position=None, mode="", factor=None):
+        """Start the preview; with "Apply restoration" (Real-time tab) on it runs the Restore-tab steps."""
         with self._lock:
             entry = self._current()
             if (
@@ -166,7 +167,7 @@ class VideoModule:
                     self._ffmpeg_path() if mode == AMD_VIDEO_SR_MODEL else None
                 ),
                 frame_format=entry["realtime_frame_format"],
-                sharpen_strength=entry["settings"]["enhancement"].get("sharpen_strength", 0),
+                **realtime_restoration(entry["settings"]["enhancement"]),
             )
             entry["realtime_processor"] = processor
             entry["realtime_url"] = self._video_stream.register_realtime(processor)
@@ -190,7 +191,7 @@ class VideoModule:
             model=mode,
             factor=factor,
             frame_format=processor.frame_format,
-            sharpen_strength=entry["settings"]["enhancement"].get("sharpen_strength", 0),
+            **realtime_restoration(entry["settings"]["enhancement"]),
             position=start_position,
         )
         return True
@@ -284,3 +285,15 @@ class VideoModule:
                 return False
             self._new_entry(image, name, "png")
         return True
+
+
+def realtime_restoration(enhancement):
+    """Restore-tab steps for the real-time preview (all off while its "Apply restoration" is off)."""
+    if not enhancement.get("realtime_apply_restoration", True):
+        return {"temporal_denoise": "off", "restore_mode": "off", "sharpen_strength": 0}
+    return {
+        "temporal_denoise": enhancement.get("temporal_denoise", "off"),
+        "restore_mode": enhancement.get("restore_mode", "off"),
+        "restore_strength": enhancement.get("restore_strength", 50),
+        "sharpen_strength": enhancement.get("sharpen_strength", 0),
+    }

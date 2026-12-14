@@ -31,23 +31,65 @@ from core.config.constants import (
     FRAME_FORMATS,
     REALTIME_VIDEO_ENCODER_THREADS as _ENCODER_THREADS,
     REALTIME_VIDEO_SHARPEN_AMOUNT as _SHARPEN_AMOUNT,
-    REALTIME_VIDEO_SHARPEN_THRESHOLD as _SHARPEN_THRESHOLD,
 )
 
 
 __all__ = ["RealTimeVideoProcessor"]
 
-# Built-in sharpening of the model-free resize path (see core.processing.sharpening).
-_SHARPEN_AMOUNT = 0.55
-
-
 def _sharpen_edges(image):
-    """Works on numpy arrays and on cv2.UMat (OpenCL) alike."""
+    """Built-in sharpening of the model-free resize path; numpy arrays and cv2.UMat alike."""
     return unsharp_mask(image, _SHARPEN_AMOUNT)
 
 
 def _encoder_threads(frame_format):
     return max(1, min(_ENCODER_THREADS[frame_format], (os.cpu_count() or 2) // 2))
+
+
+class _PreviewRestoration:
+    """Restore-tab steps before the model in the frame-by-frame preview.
+
+    The temporal filter lags `radius` frames behind, so frame indices are queued alongside it;
+    flush() returns the frames it still holds (at a cache hit or at the end of the video).
+    """
+
+    def __init__(self, temporal_mode, restorer, use_gpu):
+        self._temporal_mode = temporal_mode
+        self._use_gpu = use_gpu
+        self._restorer = restorer
+        self._pending = deque()
+        self._denoiser = self._new_denoiser()
+
+    def _new_denoiser(self):
+        if self._temporal_mode == "off":
+            return None
+        from core.processing.temporal_denoise import TemporalDenoiser
+
+        return TemporalDenoiser(self._temporal_mode, use_gpu=self._use_gpu)
+
+    def push(self, index, frame):
+        if self._denoiser is None:
+            return [(index, frame)]
+        self._pending.append(index)
+        return [(self._pending.popleft(), self._host(ready)) for ready in self._denoiser.push(frame)]
+
+    def flush(self):
+        if self._denoiser is None:
+            return []
+        ready = [(self._pending.popleft(), self._host(frame)) for frame in self._denoiser.flush()]
+        self._pending.clear()
+        return ready
+
+    def reset(self):
+        """After a seek: neighbouring frames of the old position must not be averaged in."""
+        self._pending.clear()
+        self._denoiser = self._new_denoiser()
+
+    def restore(self, frame):
+        return self._restorer.enhance(frame) if self._restorer is not None else frame
+
+    @staticmethod
+    def _host(frame):
+        return frame.get() if isinstance(frame, cv2.UMat) else frame
 
 
 class RealTimeVideoProcessor:
@@ -61,6 +103,9 @@ class RealTimeVideoProcessor:
         ffmpeg_path=None,
         frame_format=DEFAULT_FRAME_FORMAT,
         sharpen_strength=0,
+        temporal_denoise="off",
+        restore_mode="off",
+        restore_strength=50,
     ):
         self.path = Path(path)
         self.model = model
@@ -73,6 +118,10 @@ class RealTimeVideoProcessor:
         self.frame_format = frame_format
         # Restore-tab unsharp mask applied to every output frame; can change while running.
         self._sharpen = sharpen_amount(sharpen_strength)
+        # Restore-tab steps before the model (frame-by-frame path; AMD VideoSR gets only sharpening).
+        self.temporal_denoise = temporal_denoise
+        self.restore_mode = restore_mode
+        self.restore_strength = restore_strength
         self._condition = threading.Condition()
         self._amf_pipeline_lock = threading.Lock()
         self._amf_pipeline = None
@@ -162,8 +211,13 @@ class RealTimeVideoProcessor:
             self._condition.notify_all()
 
     def _cache_for(self, sharpen):
+        restore = (
+            self.temporal_denoise,
+            self.restore_mode,
+            self.restore_strength if self.restore_mode == "manual" else None,
+        )
         return _shared_cache(
-            self.path, self.model, self.scale, self.output_size, self.frame_format, sharpen
+            self.path, self.model, self.scale, self.output_size, self.frame_format, sharpen, restore
         )
 
     def set_sharpen_strength(self, strength):
@@ -363,6 +417,7 @@ class RealTimeVideoProcessor:
                         f"Real-time model not found in weights/realtime: {self.model}"
                     )
                 upscaler = _RealtimeUpscaler(model_paths[0])
+            restoration = self._create_restoration(capture)
             self._set_loading_stage("Upscaling first frame")
             frame_interval = 1.0 / fps
             next_frame_time = time.monotonic()
@@ -381,6 +436,20 @@ class RealTimeVideoProcessor:
                         self._cache_frame(index, encoded)
                     self._publish_frame(encoded, index, fps)
 
+            def submit(index, frame):
+                output = self._process_frame(
+                    restoration.restore(frame), upscaler, self.output_size
+                )
+                # Sharpening runs on the encoder threads too, overlapping the next model run.
+                sharpen = self._sharpen
+                inflight.append((
+                    index, encoder_pool.submit(self._finish_frame, output, sharpen), sharpen,
+                ))
+                # Publish as soon as the oldest frame is ready, and block only when every
+                # encoder thread is busy.
+                while inflight and (len(inflight) > encoder_threads or inflight[0][1].done()):
+                    complete(inflight.popleft())
+
             while not self._stop_event.is_set():
                 with self._condition:
                     seek_position = self._seek_position
@@ -389,6 +458,7 @@ class RealTimeVideoProcessor:
                     frame_index = max(0, round(seek_position * fps))
                     capture.set(cv2.CAP_PROP_POS_FRAMES, frame_index)
                     inflight.clear()
+                    restoration.reset()
                 if (
                     self._pause_event.is_set()
                     and seek_position is None
@@ -402,26 +472,17 @@ class RealTimeVideoProcessor:
                     break
                 cached = self._get_cached_frame(frame_index)
                 if cached is not None:
+                    # Frames the temporal filter still holds come before this one.
+                    for index, ready in restoration.flush():
+                        submit(index, ready)
                     while inflight:
                         complete(inflight.popleft())
                     self._cache_hits += 1
                     self._publish_frame(cached, frame_index, fps)
                 else:
                     self._cache_misses += 1
-                    output = self._process_frame(frame, upscaler, self.output_size)
-                    # Sharpening runs on the encoder threads too, overlapping the next model run.
-                    sharpen = self._sharpen
-                    inflight.append((
-                        frame_index,
-                        encoder_pool.submit(self._finish_frame, output, sharpen),
-                        sharpen,
-                    ))
-                    # Publish as soon as the oldest frame is ready, and block only when every
-                    # encoder thread is busy.
-                    while inflight and (
-                        len(inflight) > encoder_threads or inflight[0][1].done()
-                    ):
-                        complete(inflight.popleft())
+                    for index, ready in restoration.push(frame_index, frame):
+                        submit(index, ready)
                 frame_index += 1
                 next_frame_time += frame_interval
                 delay = next_frame_time - time.monotonic()
@@ -429,6 +490,9 @@ class RealTimeVideoProcessor:
                     self._stop_event.wait(delay)
                 else:
                     next_frame_time = time.monotonic()
+            if not self._stop_event.is_set():
+                for index, ready in restoration.flush():
+                    submit(index, ready)
             while inflight and not self._stop_event.is_set():
                 complete(inflight.popleft())
         except Exception as error:
@@ -494,6 +558,37 @@ class RealTimeVideoProcessor:
             self._sequence += 1
             self._update_processing_fps()
             self._condition.notify_all()
+
+    def _create_restoration(self, capture):
+        frame_size = (
+            int(capture.get(cv2.CAP_PROP_FRAME_WIDTH)),
+            int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT)),
+        )
+        restorer = None
+        if self.restore_mode != "off":
+            from core.models.restorer import create_restorer, resolve_strength
+            from core.services.media_exporter import _sample_frames
+
+            self._set_loading_stage("Loading artifact removal")
+            frame_count = int(capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+            # One strength for the whole preview, as in the export.
+            strength = resolve_strength(
+                self.restore_mode,
+                self.restore_strength,
+                _sample_frames(self.path, 0, frame_count) if self.restore_mode == "auto" else (),
+            )
+            restorer = create_restorer(strength, frame_size)
+        use_gpu = False
+        if self.temporal_denoise != "off":
+            from core.services.opencl_device import opencl_is_discrete
+            from core.services.time_estimator import temporal_ms
+
+            # The filter runs in the preview loop, so it only pays off on OpenCL when that is
+            # faster; an integrated GPU shares power with the model, which runs on every frame.
+            use_gpu = opencl_is_discrete() and temporal_ms(
+                self.temporal_denoise, frame_size, True
+            ) < temporal_ms(self.temporal_denoise, frame_size, False)
+        return _PreviewRestoration(self.temporal_denoise, restorer, use_gpu)
 
     def _create_gpu_upscaler(self, capture):
         from core.config.constants import IMAGE_TILE_OVERLAP, IMAGE_TILE_SIZE

@@ -128,6 +128,31 @@ export function syncVideoRestoreControls(next, pendingSettings, locked, jobRunni
   syncApplyRestoration('video-', next, pendingSettings, steps, locked);
 }
 
+// Real-time tab switch. It is read when the preview starts, so it is locked while the preview runs;
+// AMD VideoSR feeds frames straight to the GPU scaler, so there only sharpening applies.
+export function syncRealtimeRestoration(next, pendingSettings, locked, amdVideoSr) {
+  const toggle = document.querySelector('#video-realtime-apply-restoration');
+  toggle.checked = pendingOr(
+    pendingSettings, 'realtime_apply_restoration', next.settings.enhancement.realtime_apply_restoration !== false,
+  );
+  toggle.disabled = locked;
+  const steps = videoRestoreSteps(next, pendingSettings);
+  const applied = amdVideoSr ? steps.filter((step) => step === 'sharpening') : steps;
+  let summary = 'No Restore tab steps are on.';
+  if (steps.length && !toggle.checked) {
+    summary = `Restore tab steps skipped: ${steps.join(', ')}.`;
+  } else if (applied.length) {
+    summary = `Restore tab steps included: ${applied.join(', ')}.`;
+    if (applied.length < steps.length) summary += ' AMD VideoSR runs only sharpening.';
+    if (applied.some((step) => step !== 'sharpening')) {
+      summary += ' Denoising and artifact removal slow the preview down considerably.';
+    }
+  } else if (steps.length) {
+    summary = 'AMD VideoSR runs only sharpening; the other Restore tab steps are skipped.';
+  }
+  document.querySelector('#video-realtime-restore-summary').textContent = summary;
+}
+
 export function bindRestoreTab(setSetting, runAction) {
   bindRestoreControls('', setSetting);
   bindRestoreControls('video-', setSetting);
@@ -154,6 +179,9 @@ export function bindRestoreTab(setSetting, runAction) {
       setSetting('apply_restoration', event.target.checked);
     });
   }
+  document.querySelector('#video-realtime-apply-restoration').addEventListener('change', (event) => {
+    setSetting('realtime_apply_restoration', event.target.checked);
+  });
   document.querySelector('#restore-button').addEventListener('click', () => {
     runAction('start_operation', 'restore');
   });
