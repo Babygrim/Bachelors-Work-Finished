@@ -14,6 +14,7 @@ import numpy as np
 
 from core.config.constants import IMAGE_TILE_OVERLAP, IMAGE_TILE_SIZE
 from core.processing.output_size import is_target, output_plan
+from core.processing.sharpening import sharpen_amount, unsharp_mask
 from core.services.app_logging import log_event
 from core.services.performance import gpu_memory_bytes, process_memory_bytes
 from core.services.realtime_video import RealTimeVideoProcessor
@@ -308,12 +309,16 @@ def _start_video_job(media_module, restore_only):
         options = dict(entry["settings"]["enhancement"])
         apply_restoration = restore_only or bool(options.get("apply_restoration", True))
         if restore_only:
-            if options["temporal_denoise"] == "off" and options["restore_mode"] == "off":
+            if (
+                options["temporal_denoise"] == "off"
+                and options["restore_mode"] == "off"
+                and not options.get("sharpen_strength")
+            ):
                 media_module._set_message(
-                    "error", "Turn on temporal denoise or artifact removal first."
+                    "error", "Turn on temporal denoise, artifact removal or sharpening first."
                 )
                 return False
-            # 1x without a model: the worker runs only temporal denoise and FBCNN.
+            # 1x without a model: the worker runs only temporal denoise, FBCNN and sharpening.
             options.update(model=None, factor=1, keep_size=False)
         else:
             models = media_module._video_models_for_factor(options["factor"], entry)
@@ -324,7 +329,7 @@ def _start_video_job(media_module, restore_only):
                 )
                 return False
             if not apply_restoration:
-                options.update(restore_mode="off", temporal_denoise="off")
+                options.update(restore_mode="off", temporal_denoise="off", sharpen_strength=0)
 
         # A trimmed in/out range lets the user test a model on a short fragment
         # before committing to the full video.
@@ -405,6 +410,7 @@ def _start_video_job(media_module, restore_only):
         apply_restoration=apply_restoration,
         restore_mode=options["restore_mode"],
         temporal_denoise=options["temporal_denoise"],
+        sharpen_strength=options.get("sharpen_strength", 0),
         source_width=source_width,
         source_height=source_height,
         output=output_path.name,
@@ -699,6 +705,8 @@ def upscale_video_worker(
     restore_strength = None
     temporal_mode = options.get("temporal_denoise", "off")
     temporal = None
+    # Restore-tab unsharp mask: last step, on the frames at their final size (writer thread).
+    sharpen = sharpen_amount(options.get("sharpen_strength", 0))
     source_size = None
     encoder_name = None
     estimate = None
@@ -714,6 +722,7 @@ def upscale_video_worker(
                 round(restore_strength, 3) if restore_strength is not None else None
             ),
             "temporal_denoise": temporal_mode,
+            "sharpen_strength": options.get("sharpen_strength", 0),
             "temporal_device": (
                 ("OpenCL" if temporal.gpu else "CPU") if temporal is not None else None
             ),
@@ -832,6 +841,7 @@ def upscale_video_worker(
             temporal_mode,
             temporal is not None and temporal.gpu,
             encoder_name,
+            sharpen > 0,
         )
         log_event(
             f"{kind}_estimate",
@@ -936,6 +946,7 @@ def upscale_video_worker(
                         output = cv2.resize(output, target_size, interpolation=cv2.INTER_AREA)
                     if keep_source_size:
                         output = cv2.resize(output, source_frame_size, interpolation=cv2.INTER_AREA)
+                    output = unsharp_mask(output, sharpen)
 
                     if encoder is None:
                         encoder = _start_frame_encoder(

@@ -16,6 +16,16 @@ class _RealtimeFrameCache:
             self._max_frames = max(1, max_frames)
             self._trim()
 
+    @property
+    def max_frames(self):
+        with self._lock:
+            return self._max_frames
+
+    def clear(self):
+        with self._lock:
+            self._frames.clear()
+            self._bytes = 0
+
     def get(self, frame_index):
         with self._lock:
             frame = self._frames.pop(frame_index, None)
@@ -50,8 +60,12 @@ _CACHE_REGISTRY = {}
 _CACHE_REGISTRY_LOCK = threading.Lock()
 
 
-def _shared_cache(path, model, scale, output_size, frame_format):
-    # Encoded bytes are cached, so each preview frame format keeps its own cache.
-    key = (str(path.resolve()), model, int(scale), tuple(output_size or ()), frame_format)
+def _shared_cache(path, model, scale, output_size, frame_format, sharpen=0.0):
+    # Encoded (and sharpened) bytes are cached, so each frame format and sharpening amount keeps
+    # its own cache.
+    key = (
+        str(path.resolve()), model, int(scale), tuple(output_size or ()), frame_format,
+        round(float(sharpen), 4),
+    )
     with _CACHE_REGISTRY_LOCK:
         return _CACHE_REGISTRY.setdefault(key, _RealtimeFrameCache())

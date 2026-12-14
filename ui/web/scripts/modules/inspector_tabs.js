@@ -36,7 +36,7 @@ function restoreActive(next) {
   const enhancement = next.settings.enhancement;
   const artifacts = next.restoration_available && enhancement.restore_mode !== 'off';
   return next.kind === 'video'
-    ? artifacts || enhancement.temporal_denoise !== 'off'
+    ? artifacts || enhancement.temporal_denoise !== 'off' || Number(enhancement.sharpen_strength) > 0
     : artifacts || enhancement.denoise_mode !== 'off' || Boolean(enhancement.face_restoration);
 }
 

@@ -273,10 +273,15 @@
               <div class="control-label"><label for="video-restore-strength">Removal strength</label><output id="video-restore-strength-value">50</output></div>
               <input id="video-restore-strength" type="range" min="0" max="100" value="50" disabled>
             </div>
+            <div class="control-group">
+              <div class="control-label"><label for="video-sharpen-strength">Sharpening (unsharp mask)</label><output id="video-sharpen-strength-value">0</output></div>
+              <input id="video-sharpen-strength" type="range" min="0" max="100" value="0" disabled>
+              <p class="video-placeholder-note">Last step: sharpens edges of the output frames in exports and in the real-time preview, leaving faint noise and block edges alone. 0 turns it off.</p>
+            </div>
             <div class="control-divider"></div>
             <p class="video-placeholder-note" id="video-restore-trim-note">Full video will be restored.</p>
             <button class="button button-primary full-button" id="video-restore-button" style="margin-top: 16px;" disabled>Restore video <span class="button-icon">✳</span></button>
-            <p class="video-placeholder-note">Adds the restored video to history at its own size. While "Apply restoration" is on (Upscale tab), upscaling runs the same steps on every frame before the model.</p>
+            <p class="video-placeholder-note">Adds the restored video to history at its own size. While "Apply restoration" is on (Upscale tab), upscaling runs the same steps on every frame: denoising and artifact removal before the model, sharpening after it.</p>
           </div>
           <div class="video-control-section" data-tab="upscale">
             <div class="section-label">UPSCALE SETTINGS</div>

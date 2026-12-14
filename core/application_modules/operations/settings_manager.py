@@ -15,6 +15,7 @@ RESTORE_KEYS = (
     "denoise_strength",
     "face_restoration",
     "temporal_denoise",
+    "sharpen_strength",
 )
 BOOLEAN_KEYS = ("keep_size", "apply_restoration", "face_restoration")
 
@@ -88,7 +89,7 @@ def _validate_setting_value(key, value, entry):
             return False, f"Invalid denoise mode: {value}"
         return True, None
 
-    if key in ("restore_strength", "denoise_strength"):
+    if key in ("restore_strength", "denoise_strength", "sharpen_strength"):
         try:
             int(value)
             return True, None
@@ -179,7 +180,7 @@ class SettingsManager:
                 entry["settings"]["enhancement"][key] = bool(value)
             elif key in ("restore_mode", "temporal_denoise", "denoise_mode"):
                 entry["settings"]["enhancement"][key] = value
-            elif key == "restore_strength":
+            elif key in ("restore_strength", "sharpen_strength"):
                 entry["settings"]["enhancement"][key] = max(0, min(100, int(value)))
             elif key == "denoise_strength":
                 entry["settings"]["enhancement"][key] = max(0, min(MAX_SIGMA, int(value)))
@@ -188,6 +189,10 @@ class SettingsManager:
             
             self.module._touch(preview=key in SLIDER_RANGES or key == "Inversion")
             log_event("setting_changed", key=key, value=value)
+            processor = entry.get("realtime_processor") if key == "sharpen_strength" else None
+        if processor is not None and processor.running:
+            # The real-time preview picks up the new strength on its next frame.
+            processor.set_sharpen_strength(entry["settings"]["enhancement"]["sharpen_strength"])
         return True
     
     def reset_module(self, scope=None):

@@ -166,6 +166,7 @@ class VideoModule:
                     self._ffmpeg_path() if mode == AMD_VIDEO_SR_MODEL else None
                 ),
                 frame_format=entry["realtime_frame_format"],
+                sharpen_strength=entry["settings"]["enhancement"].get("sharpen_strength", 0),
             )
             entry["realtime_processor"] = processor
             entry["realtime_url"] = self._video_stream.register_realtime(processor)
@@ -189,6 +190,7 @@ class VideoModule:
             model=mode,
             factor=factor,
             frame_format=processor.frame_format,
+            sharpen_strength=entry["settings"]["enhancement"].get("sharpen_strength", 0),
             position=start_position,
         )
         return True

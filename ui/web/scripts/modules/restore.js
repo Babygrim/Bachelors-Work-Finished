@@ -58,13 +58,19 @@ function imageRestoreSteps(next, pendingSettings) {
   return steps;
 }
 
-// Video steps in the export's order: temporal denoise runs on decoded frames, then FBCNN.
+function videoSharpenStrength(next, pendingSettings) {
+  return Number(pendingOr(pendingSettings, 'sharpen_strength', next.settings.enhancement.sharpen_strength ?? 0));
+}
+
+// Video steps in the export's order: temporal denoise runs on decoded frames, then FBCNN, and the
+// unsharp mask on the final output frames.
 function videoRestoreSteps(next, pendingSettings) {
   const steps = [];
   if (pendingOr(pendingSettings, 'temporal_denoise', next.settings.enhancement.temporal_denoise) !== 'off') {
     steps.push('temporal denoise');
   }
   if (artifactRemovalOn(next, pendingSettings)) steps.push('artifact removal');
+  if (videoSharpenStrength(next, pendingSettings) > 0) steps.push('sharpening');
   return steps;
 }
 
@@ -107,11 +113,16 @@ export function syncImageRestoreControls(next, pendingSettings, locked) {
   syncApplyRestoration('', next, pendingSettings, steps, locked);
 }
 
-export function syncVideoRestoreControls(next, pendingSettings, locked) {
+// `locked` covers jobs and the real-time preview; sharpening stays adjustable during the preview.
+export function syncVideoRestoreControls(next, pendingSettings, locked, jobRunning) {
   syncRestoreControls('video-', next, pendingSettings, locked);
   const temporal = document.querySelector('#video-temporal-denoise');
   temporal.value = pendingOr(pendingSettings, 'temporal_denoise', next.settings.enhancement.temporal_denoise);
   temporal.disabled = locked;
+  const sharpen = document.querySelector('#video-sharpen-strength');
+  if (document.activeElement !== sharpen) sharpen.value = videoSharpenStrength(next, pendingSettings);
+  sharpen.disabled = jobRunning;
+  document.querySelector('#video-sharpen-strength-value').textContent = sharpen.value;
   const steps = videoRestoreSteps(next, pendingSettings);
   document.querySelector('#video-restore-button').disabled = locked || !steps.length;
   syncApplyRestoration('video-', next, pendingSettings, steps, locked);
@@ -133,6 +144,10 @@ export function bindRestoreTab(setSetting, runAction) {
   });
   document.querySelector('#video-temporal-denoise').addEventListener('change', (event) => {
     setSetting('temporal_denoise', event.target.value);
+  });
+  document.querySelector('#video-sharpen-strength').addEventListener('input', (event) => {
+    document.querySelector('#video-sharpen-strength-value').textContent = event.target.value;
+    setSetting('sharpen_strength', Number(event.target.value));
   });
   for (const prefix of ['', 'video-']) {
     document.querySelector(`#${prefix}apply-restoration`).addEventListener('change', (event) => {

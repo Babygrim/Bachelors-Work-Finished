@@ -659,7 +659,7 @@ function syncControls(next) {
       : next.settings.enhancement.model;
     renderModelInfo($('#video-model-info'), next.model_info?.[videoModel.value]);
     const videoSettingsLocked = job.running || next.video.realtime_running;
-    syncVideoRestoreControls(next, pendingSettings, videoSettingsLocked);
+    syncVideoRestoreControls(next, pendingSettings, videoSettingsLocked, job.running);
     syncVideoTimeline();
     syncTrimTimeline(next);
     const videoScale = pendingScale?.entryId === next.current_id ? pendingScale.value : next.scale || 1;

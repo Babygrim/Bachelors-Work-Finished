@@ -9,6 +9,7 @@ from pathlib import Path
 import cv2
 
 from core.config.constants import ROOT_DIR
+from core.processing.sharpening import sharpen_amount, unsharp_mask
 from core.services.app_logging import log_event
 from core.services.opencl_device import opencl_available
 from core.services.performance import gpu_memory_bytes, process_memory_bytes
@@ -28,23 +29,13 @@ from core.services.encoders.h264_encoder import _AMFH264PreviewEncoder
 
 __all__ = ["RealTimeVideoProcessor"]
 
-# Unsharp mask that ramps in between _SHARPEN_THRESHOLD and twice that local contrast, so noise and
-# faint compression block edges are not amplified. On JPEG-compressed photos resized 2x this kept
-# fidelity (PSNR) of the plain 0.15 unsharp mask while making the 8x8 block grid ~5 % less visible.
+# Built-in sharpening of the model-free resize path (see core.processing.sharpening).
 _SHARPEN_AMOUNT = 0.55
-_SHARPEN_THRESHOLD = 8.0
 
 
 def _sharpen_edges(image):
     """Works on numpy arrays and on cv2.UMat (OpenCL) alike."""
-    pixels = cv2.addWeighted(image, 1.0, image, 0.0, 0.0, dtype=cv2.CV_32F)
-    detail = cv2.subtract(pixels, cv2.GaussianBlur(pixels, (0, 0), 1.0))
-    blue, green, red = cv2.split(cv2.absdiff(detail, (0.0, 0.0, 0.0, 0.0)))
-    contrast = cv2.max(cv2.max(blue, green), red)
-    gain = cv2.addWeighted(contrast, 1.0 / _SHARPEN_THRESHOLD, contrast, 0.0, -1.0)
-    gain = cv2.min(cv2.max(gain, 0.0), 1.0)
-    boost = cv2.multiply(detail, cv2.merge((gain, gain, gain)), scale=_SHARPEN_AMOUNT)
-    return cv2.add(pixels, boost, dtype=cv2.CV_8U)
+    return unsharp_mask(image, _SHARPEN_AMOUNT)
 
 
 # How upscaled frames reach the interface over the multipart stream and the frame cache:
@@ -77,6 +68,7 @@ class RealTimeVideoProcessor:
         output_size=None,
         ffmpeg_path=None,
         frame_format=DEFAULT_FRAME_FORMAT,
+        sharpen_strength=0,
     ):
         self.path = Path(path)
         self.model = model
@@ -87,6 +79,8 @@ class RealTimeVideoProcessor:
         if frame_format not in FRAME_FORMATS:
             raise ValueError(f"Unknown preview frame format: {frame_format}")
         self.frame_format = frame_format
+        # Restore-tab unsharp mask applied to every output frame; can change while running.
+        self._sharpen = sharpen_amount(sharpen_strength)
         self._condition = threading.Condition()
         self._amf_pipeline_lock = threading.Lock()
         self._amf_pipeline = None
@@ -99,7 +93,7 @@ class RealTimeVideoProcessor:
         self._pause_event = threading.Event()
         self._thread = None
         self._error = None
-        self._cache = _shared_cache(self.path, model, scale, output_size, frame_format)
+        self._cache = self._cache_for(self._sharpen)
         self._seek_position = None
         self._cache_hits = 0
         self._cache_misses = 0
@@ -174,6 +168,30 @@ class RealTimeVideoProcessor:
             self._pause_event.clear()
         with self._condition:
             self._condition.notify_all()
+
+    def _cache_for(self, sharpen):
+        return _shared_cache(
+            self.path, self.model, self.scale, self.output_size, self.frame_format, sharpen
+        )
+
+    def set_sharpen_strength(self, strength):
+        """Change the unsharp mask for the frames processed from now on.
+
+        Cached frames hold the old sharpening, so the cache is switched (and the old one freed).
+        While paused, the current frame is processed again so the change is visible at once.
+        """
+        amount = sharpen_amount(strength)
+        with self._condition:
+            if amount == self._sharpen:
+                return
+            self._sharpen = amount
+            previous, self._cache = self._cache, self._cache_for(amount)
+            self._cache.configure(previous.max_frames)
+            refresh = self._running and self.paused and self.model != AMD_VIDEO_SR_MODEL
+            position = self._position
+        previous.clear()
+        if refresh:
+            self.seek(position)
 
     def seek(self, position):
         with self._condition:
@@ -363,10 +381,12 @@ class RealTimeVideoProcessor:
             inflight = deque()
 
             def complete(item):
-                index, future = item
+                index, future, sharpen = item
                 encoded = future.result()
                 if encoded is not None:
-                    self._cache_frame(index, encoded)
+                    # A frame sharpened before a strength change must not enter the new cache.
+                    if sharpen == self._sharpen:
+                        self._cache_frame(index, encoded)
                     self._publish_frame(encoded, index, fps)
 
             while not self._stop_event.is_set():
@@ -397,7 +417,13 @@ class RealTimeVideoProcessor:
                 else:
                     self._cache_misses += 1
                     output = self._process_frame(frame, upscaler, self.output_size)
-                    inflight.append((frame_index, encoder_pool.submit(self._encode_frame, output)))
+                    # Sharpening runs on the encoder threads too, overlapping the next model run.
+                    sharpen = self._sharpen
+                    inflight.append((
+                        frame_index,
+                        encoder_pool.submit(self._finish_frame, output, sharpen),
+                        sharpen,
+                    ))
                     # Publish as soon as the oldest frame is ready, and block only when every
                     # encoder thread is busy.
                     while inflight and (
@@ -456,6 +482,9 @@ class RealTimeVideoProcessor:
         if self._error:
             details["error"] = self._error
         log_event("realtime_session_finished", **details)
+
+    def _finish_frame(self, frame, sharpen):
+        return self._encode_frame(unsharp_mask(frame, sharpen))
 
     def _encode_frame(self, frame):
         extension, parameters, _ = FRAME_FORMATS[self.frame_format]
@@ -572,6 +601,7 @@ class RealTimeVideoProcessor:
                     raise RuntimeError("AMD VideoSR ended before returning a frame.")
                 output_index, output_started, source_chroma = pending_frames.popleft()
                 self._apply_source_chroma(output, source_chroma)
+                self._sharpen_nv12(output)
                 if h264_stream is None:
                     self._set_loading_stage("Preparing H.264 preview")
                     h264_stream = _AMFH264PreviewEncoder(
@@ -607,6 +637,7 @@ class RealTimeVideoProcessor:
                         raise RuntimeError("AMD VideoSR ended before flushing the last frame.")
                     output_index, output_started, source_chroma = pending_frames.popleft()
                     self._apply_source_chroma(output, source_chroma)
+                    self._sharpen_nv12(output)
                     if h264_stream is None:
                         h264_stream = _AMFH264PreviewEncoder(
                             self.ffmpeg_path,
@@ -639,6 +670,13 @@ class RealTimeVideoProcessor:
     def _apply_source_chroma(nv12_frame, source_chroma):
         # AMF SR1.0 only upscales luma well; its UV plane is replaced with the source chroma.
         nv12_frame[nv12_frame.shape[0] * 2 // 3:] = source_chroma
+
+    def _sharpen_nv12(self, nv12_frame):
+        # Luma only: the colour plane is the source's, and sharpening it would only add fringes.
+        sharpen = self._sharpen
+        if sharpen > 0:
+            luma = nv12_frame[:nv12_frame.shape[0] * 2 // 3]
+            luma[:] = unsharp_mask(luma, sharpen)
 
     def _publish_amf_frame(self, frame, frame_index, fps, h264_stream, frame_started):
         h264_stream.send_frame(frame)

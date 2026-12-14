@@ -28,6 +28,8 @@ _NCNN_SLOWDOWN = 5.2
 _ORT_CPU_SLOWDOWN = 60.0
 # No model selected: resize + edge sharpening, per output Mpx.
 _RESIZE_ONLY_MS_PER_OUTPUT_MPX = 24.0
+# Restore-tab unsharp mask in the writer, per output Mpx (the sharpening part of the line above).
+_SHARPEN_MS_PER_OUTPUT_MPX = 22.0
 # FBCNN artifact removal at the source resolution.
 _RESTORE_MS_PER_MPX = {"fp16": 215.0, "fp32": 375.0}
 # Temporal denoise per frame: (fixed ms, ms per Mpx) on the CPU and through OpenCL.
@@ -125,7 +127,7 @@ def prefer_opencl_temporal(mode, source_size, model_ms, discrete_gpu, model_runn
 
 
 def estimate_video(total_frames, source_size, output_size, model_output_size, model_ms,
-                   temporal_mode="off", temporal_gpu=False, encoder="libx264"):
+                   temporal_mode="off", temporal_gpu=False, encoder="libx264", sharpen=False):
     """Seconds from the first decoded frame to the finished file, plus the per-stage costs.
 
     `model_output_size` is what the upscaler returns (source x model factor); the writer resizes
@@ -143,7 +145,7 @@ def estimate_video(total_frames, source_size, output_size, model_output_size, mo
         encode = _X264_MS_PER_MPX * output_mpx
         tail = _X264_TAIL_FRAMES * encode / 1000
     resize = _RESIZE_MS_PER_MPX * _mpx(model_output_size) if model_output_size != output_size else 0.0
-    writer = resize + encode
+    writer = resize + encode + (_SHARPEN_MS_PER_OUTPUT_MPX * output_mpx if sharpen else 0.0)
     stages = {"reader": reader, "model": model, "writer": writer}
     bottleneck = max(stages, key=stages.get)
     frame_ms = stages[bottleneck]

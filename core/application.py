@@ -85,6 +85,8 @@ class WebApp(MediaModule, VideoModule, OperationsModule, ModelManager, EffectsMa
                 "denoise_mode": "off",
                 "denoise_strength": 15,
                 "temporal_denoise": "off",
+                # Restore tab (video): unsharp mask on the output frames, 0..100, 0 = off.
+                "sharpen_strength": 0,
                 "model": models[0] if models else "",
             },
         }
